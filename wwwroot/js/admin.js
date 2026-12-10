@@ -151,12 +151,37 @@
     }
 
     // ── Modal helpers ──────────────────────────────────────────────────────
-    function closeModal() { $('adm-modal').classList.remove('adm-modal--open'); }
+    var modalReturnFocus = null;
+    function focusables(root) {
+        return Array.prototype.filter.call(
+            root.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+            function (el) { return el.offsetParent !== null || el.getClientRects().length > 0; });
+    }
+    function closeModal() {
+        var m = $('adm-modal');
+        m.classList.remove('adm-modal--open');
+        m.setAttribute('aria-hidden', 'true');
+        if (modalReturnFocus && modalReturnFocus.focus) modalReturnFocus.focus();
+        modalReturnFocus = null;
+    }
     document.querySelectorAll('[data-close-modal]').forEach(function (el) {
         el.addEventListener('click', closeModal);
     });
     document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') closeModal();
+        var open = $('adm-modal').classList.contains('adm-modal--open');
+        if (!open) return;
+        if (e.key === 'Escape') { closeModal(); return; }
+        if (e.key !== 'Tab') return;
+        var targets = focusables($('adm-modal'));
+        if (!targets.length) return;
+        var first = targets[0], last = targets[targets.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+        }
     });
 
     function openModal(title, html, onSubmit, submitLabel) {
@@ -178,7 +203,11 @@
             catch (err) { S.toast(err.message, 'error'); }
             btn.disabled = false;
         } : null;
+        modalReturnFocus = document.activeElement;
         $('adm-modal').classList.add('adm-modal--open');
+        $('adm-modal').setAttribute('aria-hidden', 'false');
+        var targets = focusables($('adm-modal'));
+        if (targets.length) targets[0].focus();
     }
 
     function field(label, name, value, type) {

@@ -40,6 +40,7 @@ const suites = [
     'test-v16.mjs',
     'test-v17.mjs',
     'test-v18.mjs',
+    'test-v19.mjs',
     'test-reviews.mjs',
 ];
 

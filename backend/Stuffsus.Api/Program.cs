@@ -1,9 +1,12 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using System.IO.Compression;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Stuffsus.Api;
@@ -35,6 +38,17 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 120L * 1024 * 1024);
 builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlite($"Data Source={dbPath}"));
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddMemoryCache();
+builder.Services.AddResponseCompression(o =>
+{
+    o.EnableForHttps = true;
+    o.Providers.Add<BrotliCompressionProvider>();
+    o.Providers.Add<GzipCompressionProvider>();
+    o.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(new[]
+    {
+        "application/json", "application/xml", "text/csv", "image/svg+xml"
+    });
+});
 builder.Services.AddSingleton(sp => new EmailService(
     dataDir, sp.GetRequiredService<ILogger<EmailService>>()));
 builder.Services.ConfigureHttpJsonOptions(o =>
@@ -87,6 +101,8 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+
+app.UseResponseCompression();
 
 using (var scope = app.Services.CreateScope())
 {
@@ -353,6 +369,18 @@ static async Task EnsureExtraSchema(AppDbContext db)
           SELECT o.""Id"", o.""Status"", 'Estado inicial', 'system', o.""CreatedAt""
           FROM ""Orders"" o
           WHERE NOT EXISTS (SELECT 1 FROM ""OrderEvents"" e WHERE e.""OrderId"" = o.""Id"")");
+
+    // Hot paths: storefront catalog filters, order lookup by email, admin dashboards.
+    await db.Database.ExecuteSqlRawAsync(
+        @"CREATE INDEX IF NOT EXISTS ""IX_Products_IsActive_CategoryId_Price"" ON ""Products"" (""IsActive"", ""CategoryId"", ""Price"")");
+    await db.Database.ExecuteSqlRawAsync(
+        @"CREATE INDEX IF NOT EXISTS ""IX_Products_IsActive_Rating"" ON ""Products"" (""IsActive"", ""Rating"")");
+    await db.Database.ExecuteSqlRawAsync(
+        @"CREATE INDEX IF NOT EXISTS ""IX_Orders_Email"" ON ""Orders"" (""Email"")");
+    await db.Database.ExecuteSqlRawAsync(
+        @"CREATE INDEX IF NOT EXISTS ""IX_Orders_Status_CreatedAt"" ON ""Orders"" (""Status"", ""CreatedAt"")");
+    await db.Database.ExecuteSqlRawAsync(
+        @"CREATE INDEX IF NOT EXISTS ""IX_Reviews_ProductId_IsApproved"" ON ""Reviews"" (""ProductId"", ""IsApproved"")");
     await conn.CloseAsync();
 }
 
@@ -861,7 +889,7 @@ api.MapGet("/products", async Task<IResult> (
     page = page < 1 ? 1 : page;
     pageSize = pageSize < 1 ? 9 : Math.Min(pageSize, 60);
 
-    var query = db.Products.Include(p => p.Category)
+    var query = db.Products.AsNoTracking().Include(p => p.Category)
         .Where(p => p.IsActive);
 
     if (!string.IsNullOrWhiteSpace(category))
@@ -897,10 +925,10 @@ api.MapGet("/products", async Task<IResult> (
 api.MapGet("/products/featured", async Task<IResult> (AppDbContext db, int limit = 6) =>
 {
     limit = limit < 1 ? 6 : Math.Min(limit, 24);
-    var items = await db.Products.Include(p => p.Category)
+    var items = await db.Products.AsNoTracking().Include(p => p.Category)
         .Where(p => p.IsActive && p.Featured).OrderBy(p => p.Id).Take(limit).ToListAsync();
     if (items.Count == 0)
-        items = await db.Products.Include(p => p.Category)
+        items = await db.Products.AsNoTracking().Include(p => p.Category)
             .Where(p => p.IsActive).OrderByDescending(p => p.Rating).Take(limit).ToListAsync();
     return Results.Ok(items.Select(ToDto).ToList());
 });
@@ -911,7 +939,7 @@ api.MapGet("/products/suggest", async Task<IResult> (AppDbContext db, string? q,
     if (term is null || term.Length < 2)
         return Results.Ok(Array.Empty<ProductSuggestionDto>());
     limit = Math.Clamp(limit, 1, 10);
-    var items = await db.Products.Include(p => p.Category)
+    var items = await db.Products.AsNoTracking().Include(p => p.Category)
         .Where(p => p.IsActive && (p.Name.ToLower().Contains(term) ||
                                    p.Description.ToLower().Contains(term)))
         .OrderByDescending(p => p.Rating).ThenBy(p => p.Name)
@@ -924,7 +952,7 @@ api.MapGet("/products/suggest", async Task<IResult> (AppDbContext db, string? q,
 
 api.MapGet("/products/{id:int}", async Task<IResult> (AppDbContext db, int id) =>
 {
-    var p = await db.Products.Include(x => x.Category)
+    var p = await db.Products.AsNoTracking().Include(x => x.Category)
         .FirstOrDefaultAsync(x => x.Id == id && x.IsActive);
     return p is null ? Err("Producto no encontrado.", 404) : Results.Ok(ToDto(p));
 });
@@ -936,14 +964,14 @@ api.MapGet("/products/{id:int}/related", async Task<IResult> (AppDbContext db, i
         .FirstOrDefaultAsync(p => p.Id == id && p.IsActive);
     if (product is null) return Err("Producto no encontrado.", 404);
 
-    var items = await db.Products.Include(p => p.Category)
+    var items = await db.Products.AsNoTracking().Include(p => p.Category)
         .Where(p => p.IsActive && p.Id != id && p.CategoryId == product.CategoryId)
         .OrderByDescending(p => p.Rating).ThenBy(p => p.Id)
         .Take(limit).ToListAsync();
     if (items.Count < limit)
     {
         var exclude = items.Select(p => p.Id).Append(id).ToHashSet();
-        var fallback = await db.Products.Include(p => p.Category)
+        var fallback = await db.Products.AsNoTracking().Include(p => p.Category)
             .Where(p => p.IsActive && !exclude.Contains(p.Id))
             .OrderByDescending(p => p.Rating).ThenBy(p => p.Id)
             .Take(limit - items.Count).ToListAsync();
@@ -977,7 +1005,7 @@ api.MapPost("/products/{id:int}/notify", async Task<IResult> (
 api.MapGet("/products/slug/{slug}", async Task<IResult> (AppDbContext db, string slug) =>
 {
     var clean = slug.Trim().ToLowerInvariant();
-    var p = await db.Products.Include(x => x.Category)
+    var p = await db.Products.AsNoTracking().Include(x => x.Category)
         .FirstOrDefaultAsync(x => x.Slug == clean && x.IsActive);
     return p is null ? Err("Producto no encontrado.", 404) : Results.Ok(ToDto(p));
 });
@@ -990,13 +1018,13 @@ api.MapGet("/products/{id:int}/reviews", async Task<IResult> (
     if (product is null) return Err("Producto no encontrado.", 404);
     var me = await auth.ResolveAsync(ctx);
 
-    var approved = await db.Reviews
+    var approved = await db.Reviews.AsNoTracking()
         .Where(r => r.ProductId == id && r.IsApproved)
         .OrderByDescending(r => r.CreatedAt)
         .Take(60)
         .ToListAsync();
     var distribution = new int[5];
-    foreach (var rating in await db.Reviews
+    foreach (var rating in await db.Reviews.AsNoTracking()
         .Where(r => r.ProductId == id && r.IsApproved)
         .Select(r => r.Rating)
         .ToListAsync())
@@ -1004,7 +1032,7 @@ api.MapGet("/products/{id:int}/reviews", async Task<IResult> (
         distribution[Math.Clamp(rating, 1, 5) - 1]++;
     }
 
-    var mine = me is null ? null : await db.Reviews
+    var mine = me is null ? null : await db.Reviews.AsNoTracking()
         .FirstOrDefaultAsync(r => r.ProductId == id && r.UserId == me.Id);
     var summary = new ReviewSummary(
         product.Rating, product.ReviewCount, distribution.Sum(), distribution);
@@ -1082,9 +1110,9 @@ api.MapDelete("/products/{id:int}/reviews/mine", async Task<IResult> (
 
 api.MapGet("/categories", async Task<IResult> (AppDbContext db) =>
 {
-    var cats = await db.Categories.Where(c => c.IsActive)
+    var cats = await db.Categories.AsNoTracking().Where(c => c.IsActive)
         .OrderBy(c => c.SortOrder).ToListAsync();
-    var counts = await db.Products.Where(p => p.IsActive)
+    var counts = await db.Products.AsNoTracking().Where(p => p.IsActive)
         .GroupBy(p => p.CategoryId)
         .Select(g => new { g.Key, Count = g.Count() })
         .ToDictionaryAsync(x => x.Key, x => x.Count);
@@ -1093,7 +1121,7 @@ api.MapGet("/categories", async Task<IResult> (AppDbContext db) =>
 });
 
 api.MapGet("/site", async Task<IResult> (AppDbContext db) =>
-    Results.Ok(ToSiteDto(await db.SiteSettings.FirstAsync(s => s.Id == 1))));
+    Results.Ok(ToSiteDto(await db.SiteSettings.AsNoTracking().FirstAsync(s => s.Id == 1))));
 
 api.MapPost("/newsletter", async Task<IResult> (
     HttpContext ctx, AppDbContext db, EmailService mailer, NewsletterRequest body) =>
@@ -1189,7 +1217,8 @@ api.MapPost("/auth/register", async Task<IResult> (
     var password = body.Password ?? "";
     if (name is null || name.Length < 2) return Err("Introduce tu nombre.");
     if (!IsEmail(email)) return Err("Introduce un email válido.");
-    if (password.Length < 6) return Err("La contraseña debe tener al menos 6 caracteres.");
+    if (PasswordPolicy.IsWeak(password))
+        return Err("La contraseña debe tener al menos 8 caracteres y no ser demasiado común.");
     if (await db.Users.AnyAsync(u => u.Email == email)) return Err("Ese email ya está registrado.", 409);
 
     var user = new User { Name = name, Email = email!, PasswordHash = PasswordHelper.Hash(password) };
@@ -1202,15 +1231,26 @@ api.MapPost("/auth/register", async Task<IResult> (
     return Results.Ok(new AuthResult(token, ToUserDto(user)));
 }).RequireRateLimiting("auth");
 
-api.MapPost("/auth/login", async Task<IResult> (AppDbContext db, AuthService auth, LoginRequest body) =>
+api.MapPost("/auth/login", async Task<IResult> (
+    AppDbContext db, AuthService auth, IMemoryCache cache, LoginRequest body) =>
 {
     var email = Clean(body.Email)?.ToLowerInvariant();
     var password = body.Password ?? "";
     if (email is null || password.Length == 0) return Err("Introduce email y contraseña.");
+
+    var throttleKey = "login-fail:" + email;
+    cache.TryGetValue(throttleKey, out int failures);
+    if (failures >= 5)
+        return Err("Demasiados intentos fallidos. Espera 15 minutos o restablece tu contraseña.", 429);
+
     var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
     if (user is null || !PasswordHelper.Verify(password, user.PasswordHash))
+    {
+        cache.Set(throttleKey, failures + 1, TimeSpan.FromMinutes(15));
         return Err("Email o contraseña incorrectos.", 401);
+    }
     if (!user.IsActive) return Err("Esta cuenta está desactivada.", 403);
+    cache.Remove(throttleKey);
     var token = auth.CreateSession(user);
     await db.SaveChangesAsync();
     return Results.Ok(new AuthResult(token, ToUserDto(user)));
@@ -1272,7 +1312,8 @@ api.MapPost("/auth/reset-password", async Task<IResult> (
     var token = Clean(body.Token);
     var password = body.Password ?? "";
     if (token is null || token.Length < 20) return Err("Enlace no válido o caducado.");
-    if (password.Length < 6) return Err("La contraseña debe tener al menos 6 caracteres.");
+    if (PasswordPolicy.IsWeak(password))
+        return Err("La contraseña debe tener al menos 8 caracteres y no ser demasiado común.");
 
     var hash = PasswordResetHelper.HashToken(token);
     var reset = await db.PasswordResetTokens.FirstOrDefaultAsync(t => t.TokenHash == hash);
@@ -1327,17 +1368,17 @@ api.MapPost("/auth/change-password", async Task<IResult> (
         !PasswordHelper.Verify(body.CurrentPassword, user.PasswordHash))
         return Err("La contraseña actual no es correcta.");
     var next = body.NewPassword ?? "";
-    if (next.Length < 8) return Err("La nueva contraseña debe tener al menos 8 caracteres.");
+    if (PasswordPolicy.IsWeak(next))
+        return Err("La nueva contraseña debe tener al menos 8 caracteres y no ser demasiado común.");
     if (next == body.CurrentPassword) return Err("La nueva contraseña debe ser diferente.");
     user.PasswordHash = PasswordHelper.Hash(next);
     // Keep the current session alive, close every other one.
-    var header = ctx.Request.Headers.Authorization.FirstOrDefault() ?? "";
-    var current = header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
-        ? header[7..].Trim() : null;
+    var current = AuthService.RawToken(ctx);
     if (!string.IsNullOrEmpty(current))
     {
+        var currentHash = AuthService.HashToken(current);
         var others = await db.Sessions
-            .Where(s => s.UserId == user.Id && s.Token != current).ToListAsync();
+            .Where(s => s.UserId == user.Id && s.Token != currentHash).ToListAsync();
         db.Sessions.RemoveRange(others);
     }
     Audit(db, user, "password", "account", user.Id, "Contraseña actualizada");
@@ -1566,12 +1607,33 @@ api.MapPost("/checkout", async Task<IResult> (
     if (name is null || !IsEmail(email) || address is null)
         return Err("Completa nombre, email y dirección de entrega.");
 
+    var productIds = cart.Items.Select(i => i.ProductId).Distinct().ToList();
+    var products = await db.Products.AsNoTracking()
+        .Where(p => productIds.Contains(p.Id))
+        .ToDictionaryAsync(p => p.Id);
     foreach (var item in cart.Items)
     {
-        var product = await db.Products.FindAsync(item.ProductId);
-        if (product is null || !product.IsActive) return Err("Un producto ya no está disponible.", 409);
+        if (!products.TryGetValue(item.ProductId, out var product) || !product.IsActive)
+            return Err("Un producto ya no está disponible.", 409);
         if (product.Stock < item.Quantity)
             return Err($"Stock insuficiente para {product.Name}. Quedan {product.Stock}.");
+    }
+
+    await using var tx = await db.Database.BeginTransactionAsync();
+
+    // Conditional updates make the decrement atomic even with concurrent checkouts.
+    foreach (var item in cart.Items)
+    {
+        var updated = await db.Database.ExecuteSqlAsync($"""
+            UPDATE "Products" SET "Stock" = "Stock" - {item.Quantity}
+            WHERE "Id" = {item.ProductId} AND "IsActive" = 1 AND "Stock" >= {item.Quantity}
+            """);
+        if (updated == 0)
+        {
+            await tx.RollbackAsync();
+            var productName = products.TryGetValue(item.ProductId, out var p) ? p.Name : "un producto";
+            return Err($"Stock insuficiente para {productName}. Actualiza el carrito.", 409);
+        }
     }
 
     var order = new Order
@@ -1593,7 +1655,7 @@ api.MapPost("/checkout", async Task<IResult> (
     decimal subtotal = 0;
     foreach (var item in cart.Items)
     {
-        var product = (await db.Products.FindAsync(item.ProductId))!;
+        var product = products[item.ProductId];
         order.Items.Add(new OrderItem
         {
             ProductId = product.Id,
@@ -1603,9 +1665,13 @@ api.MapPost("/checkout", async Task<IResult> (
             Quantity = item.Quantity
         });
         subtotal += product.Price * item.Quantity;
-        product.Stock -= item.Quantity;
     }
     var quote = await CalculateQuote(db, subtotal, Clean(body.CouponCode));
+    if (Clean(body.CouponCode) is { Length: > 0 } && quote.CouponCode is null)
+    {
+        await tx.RollbackAsync();
+        return Err(quote.CouponError ?? "El cupón ya no está disponible.", 409);
+    }
     order.Subtotal = subtotal;
     order.Discount = quote.Discount;
     order.Shipping = quote.Shipping;
@@ -1615,11 +1681,23 @@ api.MapPost("/checkout", async Task<IResult> (
     if (quote.CouponCode is { Length: > 0 })
     {
         var used = await db.Coupons.FirstOrDefaultAsync(c => c.Code == quote.CouponCode);
-        if (used is not null) used.UsedCount++;
+        if (used is not null)
+        {
+            var updated = await db.Database.ExecuteSqlAsync($"""
+                UPDATE "Coupons" SET "UsedCount" = "UsedCount" + 1
+                WHERE "Id" = {used.Id} AND ("MaxUses" = 0 OR "UsedCount" < "MaxUses")
+                """);
+            if (updated == 0)
+            {
+                await tx.RollbackAsync();
+                return Err("El cupón ya no está disponible.", 409);
+            }
+        }
     }
     db.Orders.Add(order);
     db.CartItems.RemoveRange(cart.Items);
     await db.SaveChangesAsync();
+    await tx.CommitAsync();
 
     try
     {
@@ -1637,7 +1715,7 @@ api.MapPost("/checkout", async Task<IResult> (
 api.MapGet("/orders", async Task<IResult> (HttpContext ctx, AuthService auth, AppDbContext db) =>
 {
     var key = await CartKeyOf(ctx, auth);
-    var orders = await db.Orders.Include(o => o.Items).Include(o => o.Events).Include(o => o.Returns).ThenInclude(r => r.Items)
+    var orders = await db.Orders.AsNoTracking().Include(o => o.Items).Include(o => o.Events).Include(o => o.Returns).ThenInclude(r => r.Items)
         .Where(o => o.CartKey == key).OrderByDescending(o => o.Id).ToListAsync();
     return Results.Ok(orders.Select(o => ToOrderDto(o) with { AdminNote = "" }).ToList());
 });
@@ -1727,7 +1805,7 @@ api.MapGet("/orders/{id:int}/invoice", async Task<IResult> (
 api.MapGet("/returns", async Task<IResult> (HttpContext ctx, AuthService auth, AppDbContext db) =>
 {
     var key = await CartKeyOf(ctx, auth);
-    var returns = await db.ReturnRequests
+    var returns = await db.ReturnRequests.AsNoTracking()
         .Include(r => r.Order).Include(r => r.Items)
         .Where(r => r.Order != null && r.Order.CartKey == key)
         .OrderByDescending(r => r.Id).ToListAsync();
@@ -2843,7 +2921,9 @@ admin.MapPost("/users", async Task<IResult> (HttpContext ctx, AuthService auth, 
     var name = Clean(body.Name);
     var email = Clean(body.Email)?.ToLowerInvariant();
     var password = body.Password ?? "";
-    if (name is null || !IsEmail(email) || password.Length < 6) return Err("Datos no válidos.");
+    if (name is null || !IsEmail(email)) return Err("Datos no válidos.");
+    if (PasswordPolicy.IsWeak(password))
+        return Err("La contraseña debe tener al menos 8 caracteres y no ser demasiado común.");
     if (await db.Users.AnyAsync(u => u.Email == email)) return Err("Ese email ya está registrado.", 409);
     var user = new User { Name = name, Email = email!, PasswordHash = PasswordHelper.Hash(password), Role = "Customer" };
     db.Users.Add(user);

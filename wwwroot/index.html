@@ -234,11 +234,11 @@
     <div class="cart-drawer__backdrop" id="cart-backdrop"></div>
 
     <!-- Checkout -->
-    <div class="ss-modal" id="checkout-modal">
+    <div class="ss-modal" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title" aria-hidden="true">
         <div class="ss-modal__backdrop" data-close-modal="checkout-modal"></div>
         <div class="ss-modal__box">
             <button class="ss-modal__close" data-close-modal="checkout-modal" aria-label="Close">×</button>
-            <h2 class="ss-modal__title" data-i18n="checkoutTitle">Checkout</h2>
+            <h2 class="ss-modal__title" id="checkout-modal-title" data-i18n="checkoutTitle">Checkout</h2>
             <p class="ss-modal__subtitle" id="checkout-summary"></p>
             <form id="checkout-form" class="ss-form">
                 <label class="ss-field ss-field--wide" id="checkout-address-wrap" hidden>
@@ -287,7 +287,7 @@
     </div>
 
     <!-- Order details -->
-    <div class="ss-modal" id="order-modal">
+    <div class="ss-modal" id="order-modal" role="dialog" aria-modal="true" aria-labelledby="order-modal-title" aria-hidden="true">
         <div class="ss-modal__backdrop" data-close-modal="order-modal"></div>
         <div class="ss-modal__box">
             <button class="ss-modal__close" data-close-modal="order-modal" aria-label="Close">×</button>
@@ -298,7 +298,7 @@
     </div>
 
     <!-- Return request -->
-    <div class="ss-modal" id="return-modal">
+    <div class="ss-modal" id="return-modal" role="dialog" aria-modal="true" aria-labelledby="return-modal-title" aria-hidden="true">
         <div class="ss-modal__backdrop" data-close-modal="return-modal"></div>
         <div class="ss-modal__box">
             <button class="ss-modal__close" data-close-modal="return-modal" aria-label="Close">×</button>

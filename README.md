@@ -121,7 +121,11 @@ Sistema:
 ## Seguridad y calidad
 
 - Validación de subidas por **cabecera mágica** (PNG/JPG/GIF/WEBP); el nombre y la extensión enviados por el cliente no se usan para decidir el tipo.
-- **Rate limiting** por IP en login/registro (`auth`), checkout y subidas (`upload`), con respuesta JSON 429.
+- **Rate limiting** por IP en login/registro (`auth`), checkout y subidas (`upload`), con respuesta JSON 429; además, bloqueo temporal de 15 minutos por cuenta tras 5 intentos fallidos de login.
+- **Contraseñas**: mínimo 8 caracteres y rechazo de las más comunes, tanto al registrarse como al restablecer o cambiar la contraseña.
+- **Sesiones**: los tokens de sesión se guardan como hash SHA-256; una copia de la base de datos no se puede reutilizar para autenticarse. Cambiar la contraseña cierra las demás sesiones.
+- **Checkout atómico**: stock y cupones se descuentan con actualizaciones condicionales dentro de una transacción, así que dos compras simultáneas no pueden vender la misma unidad ni superar el límite de usos de un cupón.
+- **Compresión** Brotli/Gzip en respuestas JSON, XML, CSV y SVG.
 - **CORS restringido** a orígenes conocidos (configurable con `STUFFSUS_ORIGINS`).
 - Cabeceras de seguridad: `Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` y HSTS en HTTPS.
 - Log de auditoría de las mutaciones del panel (productos, categorías, pedidos, usuarios, cupones, reseñas, newsletter, mensajes, avisos de stock, site, backups y subidas).
@@ -134,7 +138,7 @@ Sistema:
 - `manifest.webmanifest` con iconos, modo standalone y shortcuts; service worker (`/sw.js`) que cachea el shell y los estáticos (las rutas `/api/` y `/uploads/` nunca se cachean).
 - Metadatos Open Graph/Twitter, `theme-color`, favicon e imagen de icono; JSON-LD de `Organization` y `WebSite` con `SearchAction`, más JSON-LD `Product` al abrir una ficha.
 - `robots.txt` y `sitemap.xml` dinámicos (home, página legal, categorías activas y productos con slug).
-- Enlace “Skip to products” y foco visible para navegación por teclado.
+- Enlace “Skip to products” y foco visible para navegación por teclado; los modales de la tienda y del panel usan `role="dialog"`, `aria-modal`, etiqueta accesible, trampa de foco y cierre con `Escape` devolviendo el foco al origen.
 - Aviso de cookies con consentimiento persistente, página de contacto y baja de newsletter `noindex`.
 - Página 404 personalizada (`/404.html`).
 - Páginas legales y de soporte en `/legal.html`: términos, privacidad, devoluciones, envíos, cookies y FAQ, enlazadas desde el pie.
@@ -190,7 +194,7 @@ Dockerfile, docker-compose.yml        # despliegue con Docker
 
 ## Pruebas
 
-Las suites de integración están en `tests/` y se ejecutan contra una instancia real de la API. `npm test` compila en Release, arranca la app en un puerto libre con **base de datos temporal** y un `wwwroot` copiado (para no tocar `wwwroot/uploads/`), ejecuta las 17 suites y limpia todo al terminar. No hace falta arrancar el servidor a mano.
+Las suites de integración están en `tests/` y se ejecutan contra una instancia real de la API. `npm test` compila en Release, arranca la app en un puerto libre con **base de datos temporal** y un `wwwroot` copiado (para no tocar `wwwroot/uploads/`), ejecuta las 18 suites y limpia todo al terminar. No hace falta arrancar el servidor a mano.
 
 ```bash
 npm install     # solo la primera vez

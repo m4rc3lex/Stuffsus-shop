@@ -905,7 +905,7 @@
         if (S.token() && !state.addresses.length)
             loadAddresses().then(renderCheckoutAddresses);
         $('coupon-code').value = state.couponCode;
-        $('checkout-modal').classList.add('ss-modal--open');
+        openModal('checkout-modal');
         refreshQuote();
     }
     function renderCheckoutAddresses() {
@@ -997,7 +997,50 @@
     $('coupon-code').addEventListener('keydown', function (e) {
         if (e.key === 'Enter') { e.preventDefault(); $('coupon-apply').click(); }
     });
-    function closeModal(id) { $(id).classList.remove('ss-modal--open'); }
+    // ── Accessible modal open/close ─────────────────────────────────────────
+    var modalReturnFocus = null;
+    function focusables(root) {
+        return Array.prototype.filter.call(
+            root.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+            function (el) { return el.offsetParent !== null || el.getClientRects().length > 0; });
+    }
+    function openModal(id) {
+        var m = $(id);
+        if (!m) return;
+        modalReturnFocus = document.activeElement;
+        m.classList.add('ss-modal--open');
+        m.setAttribute('aria-hidden', 'false');
+        var targets = focusables(m);
+        if (targets.length) targets[0].focus();
+    }
+    function closeModal(id) {
+        var m = $(id);
+        if (!m) return;
+        m.classList.remove('ss-modal--open');
+        m.setAttribute('aria-hidden', 'true');
+        if (modalReturnFocus && modalReturnFocus.focus) modalReturnFocus.focus();
+        modalReturnFocus = null;
+    }
+    document.addEventListener('keydown', function (e) {
+        var open = document.querySelector('.ss-modal.ss-modal--open');
+        if (!open) return;
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            closeModal(open.id);
+            return;
+        }
+        if (e.key !== 'Tab') return;
+        var targets = focusables(open);
+        if (!targets.length) return;
+        var first = targets[0], last = targets[targets.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+        }
+    });
     document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
         btn.addEventListener('click', function () { closeModal(btn.dataset.closeModal); });
     });
@@ -1758,7 +1801,7 @@
             '<button type="button" class="btn btn--secondary" data-reorder-order="' + order.id + '">' + t('reorder') + '</button>' +
             '<button type="button" class="btn btn--secondary" data-invoice-order="' + order.id + '">' + t('invoice') + '</button>' +
             '</div>';
-        $('order-modal').classList.add('ss-modal--open');
+        openModal('order-modal');
     }
 
     async function openInvoice(id) {
@@ -1801,7 +1844,7 @@
             S.formatPrice(0) + '</strong></p>';
         $('return-submit').hidden = false;
         $('return-submit').dataset.orderId = String(order.id);
-        $('return-modal').classList.add('ss-modal--open');
+        openModal('return-modal');
     }
     function updateReturnTotal() {
         var total = 0;
