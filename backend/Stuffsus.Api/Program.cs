@@ -36,7 +36,8 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
     WebRootPath = webRoot
 });
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 120L * 1024 * 1024);
-builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlite($"Data Source={dbPath}"));
+builder.Services.AddDbContext<AppDbContext>(o =>
+    o.UseSqlite($"Data Source={dbPath}"));
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddMemoryCache();
 builder.Services.AddResponseCompression(o =>
@@ -382,6 +383,8 @@ static async Task EnsureExtraSchema(AppDbContext db)
         @"CREATE INDEX IF NOT EXISTS ""IX_Products_IsActive_CategoryId_Price"" ON ""Products"" (""IsActive"", ""CategoryId"", ""Price"")");
     await db.Database.ExecuteSqlRawAsync(
         @"CREATE INDEX IF NOT EXISTS ""IX_Products_IsActive_Rating"" ON ""Products"" (""IsActive"", ""Rating"")");
+    await db.Database.ExecuteSqlRawAsync(
+        @"CREATE INDEX IF NOT EXISTS ""IX_Products_Slug"" ON ""Products"" (""Slug"")");
     await db.Database.ExecuteSqlRawAsync(
         @"CREATE INDEX IF NOT EXISTS ""IX_Orders_Email"" ON ""Orders"" (""Email"")");
     await db.Database.ExecuteSqlRawAsync(

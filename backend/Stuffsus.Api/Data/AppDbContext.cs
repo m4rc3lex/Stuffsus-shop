@@ -43,6 +43,7 @@ public class AppDbContext : DbContext
         model.Entity<PasswordResetToken>().HasIndex(t => t.UserId);
         model.Entity<Review>().HasIndex(r => new { r.ProductId, r.UserId }).IsUnique();
         model.Entity<Review>().HasIndex(r => new { r.IsApproved, r.CreatedAt });
+        model.Entity<Product>().HasIndex(p => p.Slug);
         model.Entity<OrderEvent>().HasIndex(e => e.OrderId);
         model.Entity<Address>().HasIndex(a => a.UserId);
         model.Entity<StockNotification>().HasIndex(n => new { n.ProductId, n.Email }).IsUnique();
