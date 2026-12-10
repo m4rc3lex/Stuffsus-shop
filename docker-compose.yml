@@ -1,0 +1,23 @@
+services:
+  stuffsus:
+    build: .
+    container_name: stuffsus
+    ports:
+      - "5080:5080"
+    environment:
+      STUFFSUS_ORIGINS: "http://localhost:5080,http://127.0.0.1:5080"
+      STUFFSUS_PUBLIC_URL: "http://localhost:5080"
+      # Emails: without SMTP they are written to /app/data/outbox
+      # STUFFSUS_SMTP_HOST: "smtp.example.com"
+      # STUFFSUS_SMTP_PORT: "587"
+      # STUFFSUS_SMTP_USER: "user"
+      # STUFFSUS_SMTP_PASSWORD: "secret"
+      # STUFFSUS_SMTP_FROM: "Stuffsus <no-reply@example.com>"
+    volumes:
+      - stuffsus-data:/app/data
+      - stuffsus-uploads:/app/wwwroot/uploads
+    restart: unless-stopped
+
+volumes:
+  stuffsus-data:
+  stuffsus-uploads:

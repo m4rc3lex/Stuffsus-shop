@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/style.css">
+    <title>Page not found — Stuffsus</title>
+    <style>
+        .nf { min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; gap: 18px; padding: 32px; text-align: center; }
+        .nf__code { font-size: clamp(4rem, 18vw, 9rem); font-weight: 900; line-height: 1;
+            color: var(--color-secundario); letter-spacing: -.04em; }
+        .nf__title { font-size: 1.4rem; font-weight: 800; }
+        .nf__text { color: var(--text-secondary); max-width: 460px; }
+        .nf__actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }
+        .nf__btn { display: inline-block; padding: 12px 22px; border-radius: 10px;
+            border: 1px solid var(--border-strong); color: var(--text-primary); font-weight: 700; }
+        .nf__btn--primary { background: var(--color-secundario); color: var(--color-principal);
+            border-color: var(--color-secundario); }
+        .nf__search { display: flex; gap: 8px; width: min(420px, 100%); }
+        .nf__search input { flex: 1; padding: 11px 14px; border-radius: 10px;
+            border: 1px solid var(--border-strong); background: var(--bg-input); color: var(--text-primary); }
+    </style>
+</head>
+<body>
+    <main class="nf">
+        <div class="nf__code">404</div>
+        <h1 class="nf__title">This page took a wrong turn</h1>
+        <p class="nf__text">The page you are looking for does not exist or has moved. Try the shop or search for a product.</p>
+        <form class="nf__search" action="/" method="get">
+            <input type="search" name="q" placeholder="Search products…" aria-label="Search products">
+            <button class="nf__btn nf__btn--primary" type="submit">Search</button>
+        </form>
+        <div class="nf__actions">
+            <a class="nf__btn nf__btn--primary" href="/">Back to home</a>
+            <a class="nf__btn" href="/#shop">Browse the shop</a>
+        </div>
+    </main>
+    <script src="/js/consent.js"></script>
+</body>
+</html>

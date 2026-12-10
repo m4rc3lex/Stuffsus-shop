@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/data/*.db
+**/data/*.db-shm
+**/data/*.db-wal
+**/data/backups/
+**/data/outbox/
+wwwroot/uploads/
+.git/
+.github/
+README.md
+*.md
+.DS_Store

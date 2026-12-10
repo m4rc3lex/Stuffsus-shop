@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-smoke:
+    name: Build & smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Restore & build
+        run: |
+          dotnet restore backend/Stuffsus.Api/Stuffsus.Api.csproj
+          dotnet build backend/Stuffsus.Api/Stuffsus.Api.csproj -c Release --no-restore --nologo
+
+      - name: Start API
+        run: |
+          dotnet run --project backend/Stuffsus.Api/Stuffsus.Api.csproj -c Release --no-build \
+            --urls http://localhost:5080 \
+            --Logging__LogLevel__Default=Warning \
+            --Logging:LogLevel:Microsoft.EntityFrameworkCore=Warning > /tmp/stuffsus.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -sf http://localhost:5080/api/health > /tmp/health.json; then break; fi
+            sleep 2
+          done
+          cat /tmp/health.json
+          grep -q '"status":"ok"' /tmp/health.json
+
+      - name: Smoke test endpoints & pages
+        run: |
+          set -euo pipefail
+          check() {
+            curl -sf "$1" -o /tmp/smoke.out
+            grep -q "$2" /tmp/smoke.out
+          }
+          check http://localhost:5080/api/site '"rates"'
+          check 'http://localhost:5080/api/products?pageSize=3' '"slug"'
+          check http://localhost:5080/legal.html 'Terms of Service'
+          check http://localhost:5080/track.html 'Track your order'
+          check http://localhost:5080/404.html 'Page'
+          check http://localhost:5080/manifest.webmanifest 'Stuffsus'
+          check http://localhost:5080/sitemap.xml '<urlset'
+          check http://localhost:5080/sitemap.xml 'legal.html'
+          check http://localhost:5080/robots.txt 'Sitemap'
+
+      - name: Show server log on failure
+        if: failure()
+        run: tail -100 /tmp/stuffsus.log
+
+  tests:
+    name: Integration tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install test dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run test suites
+        run: npm test
+
+      - name: Upload test logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: stuffsus-test-logs
+          path: tests/.tmp/
+          if-no-files-found: ignore
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build image
+        run: docker build -t stuffsus:ci .

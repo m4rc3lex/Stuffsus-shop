@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sign in or create an account at Stuffsus.">
+    <meta name="theme-color" content="#282828">
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <title>Stuffsus — Login</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg:#f4f4f4; --surface:#fff; --primary:#1a1a1a; --muted:#888;
+            --ph:#bbb; --border:#e0e0e0; --error:#e33; --input-bg:#f9f9f9;
+        }
+        [data-theme="dark"] {
+            --bg:#111; --surface:#1c1c1c; --primary:#ebebeb; --muted:#8a8a8a;
+            --ph:#555; --border:#2e2e2e; --error:#ff6666; --input-bg:#161616;
+        }
+        body {
+            font-family: Arial, Helvetica, sans-serif; background: var(--bg); color: var(--primary);
+            min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+            padding: 24px 16px; transition: background .3s, color .3s;
+        }
+        .auth-card {
+            background: var(--surface); border-radius: 22px; padding: 40px 38px 36px;
+            width: 100%; max-width: 400px; box-shadow: 0 6px 36px rgba(0,0,0,.08);
+        }
+        .auth-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+        .auth-logo { font-size:1.45rem; font-weight:800; letter-spacing:-.4px; }
+        .auth-theme-btn {
+            width:34px; height:34px; border-radius:50%; border:1.5px solid var(--border);
+            background:var(--bg); cursor:pointer; display:flex; align-items:center; justify-content:center;
+            color:var(--primary); flex-shrink:0;
+        }
+        .auth-theme-btn:hover { border-color:var(--primary); }
+        .auth-tagline { font-size:.82rem; color:var(--muted); margin-bottom:28px; }
+        .auth-tabs {
+            position:relative; display:flex; background:var(--bg); border-radius:25px;
+            padding:4px; margin-bottom:24px; border:1px solid var(--border);
+        }
+        .auth-tab-indicator {
+            position:absolute; top:4px; bottom:4px; left:4px; width:calc(50% - 4px);
+            background:var(--surface); border-radius:21px; box-shadow:0 1px 6px rgba(0,0,0,.1);
+            transition:transform .3s cubic-bezier(.4,0,.2,1); pointer-events:none;
+        }
+        .auth-tab-indicator--reg { transform:translateX(100%); }
+        .auth-tab {
+            flex:1; padding:9px; border:none; background:none; font-size:.88rem; font-weight:600;
+            color:var(--muted); cursor:pointer; position:relative; z-index:1;
+            font-family:inherit; border-radius:21px;
+        }
+        .auth-tab--active { color:var(--primary); }
+        .auth-forms-wrap { overflow:hidden; }
+        .auth-forms-slider { display:flex; width:200%; transition:transform .36s cubic-bezier(.4,0,.2,1); }
+        .auth-forms-slider--reg { transform:translateX(-50%); }
+        .auth-form { width:50%; min-width:0; flex-shrink:0; padding:0 2px; display:flex; flex-direction:column; gap:13px; }
+        .auth-field { display:flex; flex-direction:column; gap:5px; }
+        .auth-label { font-size:.78rem; font-weight:700; letter-spacing:.02em; }
+        .auth-input {
+            border:1.5px solid var(--border); border-radius:25px; padding:11px 18px; font-size:.9rem;
+            background:var(--input-bg); color:var(--primary); outline:none; transition:border-color .2s;
+            width:100%; font-family:inherit; -webkit-appearance:none;
+        }
+        .auth-input::placeholder { color:var(--ph); }
+        .auth-input:focus { border-color:var(--primary); }
+        .auth-error { font-size:.77rem; color:var(--error); min-height:16px; padding:0 4px; display:none; }
+        .auth-error--show { display:block; }
+        .auth-submit {
+            width:100%; padding:13px; border-radius:25px; border:none; background:var(--primary);
+            color:var(--surface); font-size:.92rem; font-weight:700; cursor:pointer;
+            transition:opacity .2s; margin-top:2px; font-family:inherit;
+        }
+        .auth-submit:hover { opacity:.84; }
+        .auth-submit:disabled { opacity:.55; cursor:progress; }
+        .auth-divider { display:flex; align-items:center; gap:10px; margin:2px 0; }
+        .auth-divider::before, .auth-divider::after { content:''; flex:1; height:1px; background:var(--border); }
+        .auth-divider span { font-size:.73rem; color:var(--muted); }
+        .auth-guest {
+            width:100%; padding:11px; border-radius:25px; border:1.5px solid var(--border);
+            background:none; color:var(--muted); font-size:.88rem; font-weight:600;
+            cursor:pointer; transition:border-color .2s, color .2s; font-family:inherit;
+        }
+        .auth-guest:hover { border-color:var(--primary); color:var(--primary); }
+        .auth-footer { text-align:center; margin-top:22px; font-size:.75rem; color:var(--muted); }
+        .auth-note { margin-top:14px; font-size:.72rem; color:var(--muted); text-align:center; line-height:1.5; }
+        .auth-note code { color:var(--primary); background:var(--bg); padding:2px 6px; border-radius:6px; }
+        .auth-link { align-self:flex-end; border:none; background:none; color:var(--muted); font-size:.76rem; font-weight:700; cursor:pointer; padding:0 4px; font-family:inherit; }
+        .auth-link:hover { color:var(--primary); text-decoration:underline; }
+        .auth-panel { display:flex; flex-direction:column; gap:13px; }
+        .auth-panel__title { font-size:1.1rem; font-weight:800; letter-spacing:-.2px; }
+        .auth-panel__text { font-size:.82rem; color:var(--muted); line-height:1.55; }
+        .auth-info { font-size:.8rem; color:var(--primary); background:var(--bg); border-radius:10px; padding:11px 13px; line-height:1.5; display:none; }
+        .auth-info--show { display:block; }
+        .auth-secondary {
+            width:100%; padding:11px; border-radius:25px; border:1.5px solid var(--border);
+            background:none; color:var(--muted); font-size:.88rem; font-weight:600;
+            cursor:pointer; transition:border-color .2s, color .2s; font-family:inherit;
+        }
+        .auth-secondary:hover { border-color:var(--primary); color:var(--primary); }
+        [hidden] { display:none !important; }
+        @media (max-width:480px) { .auth-card { padding:28px 20px 24px; border-radius:18px; } }
+    </style>
+</head>
+<body>
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-logo">Stuffsus</div>
+            <button class="auth-theme-btn" id="theme-btn" aria-label="Toggle theme">
+                <svg id="theme-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+        </div>
+        <p class="auth-tagline">Give All You Need</p>
+        <div class="auth-tabs">
+            <div class="auth-tab-indicator" id="tab-indicator"></div>
+            <button class="auth-tab auth-tab--active" id="tab-login">Log In</button>
+            <button class="auth-tab" id="tab-register">Register</button>
+        </div>
+        <div class="auth-forms-wrap">
+            <div class="auth-forms-slider" id="forms-slider">
+                <div class="auth-form" id="form-login">
+                    <div class="auth-field">
+                        <label class="auth-label" for="login-email">Email</label>
+                        <input class="auth-input" id="login-email" type="email" placeholder="you@example.com" autocomplete="email">
+                    </div>
+                    <div class="auth-field">
+                        <label class="auth-label" for="login-pass">Password</label>
+                        <input class="auth-input" id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password">
+                    </div>
+                    <button type="button" class="auth-link" id="btn-forgot">Forgot your password?</button>
+                    <div class="auth-error" id="login-error"></div>
+                    <button class="auth-submit" id="btn-login">Log In</button>
+                    <div class="auth-divider"><span>or</span></div>
+                    <button class="auth-guest" id="btn-guest">Continue as Guest</button>
+                </div>
+                <div class="auth-form" id="form-register">
+                    <div class="auth-field">
+                        <label class="auth-label" for="reg-name">Full Name</label>
+                        <input class="auth-input" id="reg-name" type="text" placeholder="John Doe" autocomplete="name">
+                    </div>
+                    <div class="auth-field">
+                        <label class="auth-label" for="reg-email">Email</label>
+                        <input class="auth-input" id="reg-email" type="email" placeholder="you@example.com" autocomplete="email">
+                    </div>
+                    <div class="auth-field">
+                        <label class="auth-label" for="reg-pass">Password</label>
+                        <input class="auth-input" id="reg-pass" type="password" placeholder="Min. 6 characters" autocomplete="new-password">
+                    </div>
+                    <div class="auth-field">
+                        <label class="auth-label" for="reg-pass2">Confirm Password</label>
+                        <input class="auth-input" id="reg-pass2" type="password" placeholder="Repeat password" autocomplete="new-password">
+                    </div>
+                    <div class="auth-error" id="reg-error"></div>
+                    <button class="auth-submit" id="btn-register">Create Account</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-panel" id="forgot-panel" hidden>
+            <h2 class="auth-panel__title">Reset your password</h2>
+            <p class="auth-panel__text">Enter the email of your account and we will send you a secure link. The link expires in 60 minutes.</p>
+            <div class="auth-field">
+                <label class="auth-label" for="forgot-email">Email</label>
+                <input class="auth-input" id="forgot-email" type="email" placeholder="you@example.com" autocomplete="email">
+            </div>
+            <div class="auth-info" id="forgot-info"></div>
+            <div class="auth-error" id="forgot-error"></div>
+            <button class="auth-submit" id="btn-forgot-send">Send reset link</button>
+            <button type="button" class="auth-secondary" id="btn-forgot-back">Back to log in</button>
+        </div>
+
+        <div class="auth-panel" id="reset-panel" hidden>
+            <h2 class="auth-panel__title">Choose a new password</h2>
+            <p class="auth-panel__text">Your new password must have at least 6 characters. For security, all open sessions will be closed.</p>
+            <div class="auth-field">
+                <label class="auth-label" for="reset-pass">New password</label>
+                <input class="auth-input" id="reset-pass" type="password" placeholder="Min. 6 characters" autocomplete="new-password">
+            </div>
+            <div class="auth-field">
+                <label class="auth-label" for="reset-pass2">Confirm new password</label>
+                <input class="auth-input" id="reset-pass2" type="password" placeholder="Repeat password" autocomplete="new-password">
+            </div>
+            <div class="auth-info" id="reset-info"></div>
+            <div class="auth-error" id="reset-error"></div>
+            <button class="auth-submit" id="btn-reset">Save new password</button>
+            <button type="button" class="auth-secondary" id="btn-reset-login">Back to log in</button>
+        </div>
+        <p class="auth-footer">Secure accounts powered by the Stuffsus API.</p>
+    </div>
+    <div id="ss-toasts"></div>
+    <script src="/js/api.js"></script>
+    <script src="/js/login.js"></script>
+    <script src="/js/consent.js"></script>
+    <script src="/js/pwa.js"></script>
+</body>
+</html>

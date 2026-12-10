@@ -1,0 +1,11 @@
+backend/Stuffsus.Api/bin/
+backend/Stuffsus.Api/obj/
+backend/Stuffsus.Api/data/*.db
+backend/Stuffsus.Api/data/*.db-shm
+backend/Stuffsus.Api/data/*.db-wal
+backend/Stuffsus.Api/data/backups/
+backend/Stuffsus.Api/data/outbox/
+wwwroot/uploads/
+node_modules/
+tests/.tmp/
+.DS_Store

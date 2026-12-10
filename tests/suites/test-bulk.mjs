@@ -1,0 +1,54 @@
+import { JSDOM, VirtualConsole } from 'jsdom';
+const base = process.env.TEST_BASE || 'http://localhost:5080';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let pass=0,fail=0;
+const check=(n,c,x='')=>{if(c){pass++;console.log('OK  '+n);}else{fail++;console.log('FAIL '+n+' '+x);}};
+const login=await fetch(base+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'admin@example.com',password:'Admin123!'})});
+const {token}=await login.json();
+const auth={Authorization:'Bearer '+token,'Content-Type':'application/json'};
+const cats=await (await fetch(base+'/api/categories')).json();
+async function make(name){const r=await fetch(base+'/api/admin/products',{method:'POST',headers:auth,body:JSON.stringify({name,description:'bulk test',price:3,categoryId:cats[0].id,rating:4,reviewCount:0,stock:2,image:'img/product1.png',isActive:true,featured:false})});return r.json();}
+const p1=await make('BulkApi1'),p2=await make('BulkApi2');
+let r=await fetch(base+'/api/admin/products/bulk-delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids:[p1.id]})});
+check('bulk delete requires admin',r.status===403);
+r=await fetch(base+'/api/admin/products/bulk-delete',{method:'POST',headers:auth,body:JSON.stringify({ids:[]})});
+check('bulk delete rejects empty',r.status===400);
+r=await fetch(base+'/api/admin/products/bulk-delete',{method:'POST',headers:auth,body:JSON.stringify({ids:[p1.id,p2.id,999999]})});
+const d=await r.json();
+check('bulk delete removes valid ids',r.status===200&&d.deleted===2,JSON.stringify(d));
+const all=await (await fetch(base+'/api/admin/products',{headers:auth})).json();
+check('deleted products gone',!all.some(p=>p.name.startsWith('BulkApi')));
+
+// UI test
+const a=await make('BulkUi1'),b=await make('BulkUi2');
+const errors=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));vc.on('error',e=>errors.push(String(e)));
+const dom=await JSDOM.fromURL(base+'/admin.html',{runScripts:'dangerously',resources:'usable',pretendToBeVisual:true,virtualConsole:vc,
+ beforeParse(w){w.fetch=(u,o)=>fetch(new URL(u,base),o);w.localStorage.setItem('stuffsus_token',token);w.localStorage.setItem('stuffsus_user',JSON.stringify({name:'Admin',email:'admin@example.com',role:'Admin'}));w.confirm=()=>true; w.document.addEventListener('click',e=>console.log('DOC click',e.target.outerHTML.slice(0,90),'closest=',!!e.target.closest('[data-select-all]')),true);w.HTMLElement.prototype.scrollIntoView=function(){};w.scrollTo=function(){};}});
+await sleep(2200);const w=dom.window,doc=w.document;
+doc.querySelector('[data-panel="products"]').click();await sleep(700);
+check('select-all checkbox exists',!!doc.querySelector('[data-select-all]'));
+check('bulk bar hidden initially',doc.getElementById('products-bulk').hidden);
+const rows=[...doc.querySelectorAll('#products-table tbody tr')].filter(tr=>/BulkUi/.test(tr.textContent));
+check('test rows rendered',rows.length===2,String(rows.length));
+rows.forEach(tr=>tr.querySelector('[data-select-product]').click());
+check('bulk bar shows count',!doc.getElementById('products-bulk').hidden&&doc.getElementById('bulk-count').textContent.includes('2'),doc.getElementById('bulk-count').textContent);
+const selAll=doc.querySelector('[data-select-all]');
+console.log('DEBUG before', selAll.checked, doc.getElementById('bulk-count').textContent, doc.querySelectorAll('[data-select-product]').length);
+doc.getElementById('products-table').addEventListener('click', e=>console.log('DEBUG click', !!e.target.closest('[data-select-all]'), e.target.outerHTML.slice(0,120)));
+let el=selAll,chain=[];while(el&&chain.length<8){chain.push(el.tagName+(el.id?'#'+el.id:''));el=el.parentElement;}console.log('DEBUG chain',chain.join(' < '));
+selAll.click();
+const boxes=doc.querySelectorAll('[data-select-product]');
+console.log('DEBUG after', selAll.checked, doc.getElementById('bulk-count').textContent, [...boxes].filter(b=>b.checked).length); selAll.dispatchEvent(new w.Event('change',{bubbles:true})); console.log('DEBUG manual change', doc.getElementById('bulk-count').textContent, [...boxes].filter(b=>b.checked).length);
+check('select all selects every row',doc.getElementById('bulk-count').textContent.startsWith(String(boxes.length)),doc.getElementById('bulk-count').textContent);
+doc.getElementById('bulk-clear').click();
+check('clear selection hides bar',doc.getElementById('products-bulk').hidden);
+const rows2=[...doc.querySelectorAll('#products-table tbody tr')].filter(tr=>/BulkUi/.test(tr.textContent));
+rows2.forEach(tr=>tr.querySelector('[data-select-product]').click());
+doc.getElementById('bulk-delete').click();await sleep(1000);
+check('bulk delete from UI',doc.getElementById('products-bulk').hidden);
+const after=await (await fetch(base+'/api/admin/products',{headers:auth})).json();
+check('UI-deleted products gone',!after.some(p=>p.name.startsWith('BulkUi')));
+check('no JS errors',errors.length===0,errors.join('|'));
+dom.window.close();
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail?1:0);

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Track your Stuffsus order: enter your order number and the email used at checkout to see its status and timeline.">
+    <meta name="theme-color" content="#282828">
+    <meta name="robots" content="index, follow">
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="canonical" href="/track.html">
+    <link rel="stylesheet" href="/style.css">
+    <title>Track your order — Stuffsus</title>
+    <script src="/js/theme.js"></script>
+</head>
+<body>
+    <main class="contact-page">
+        <div class="contact-page__top">
+            <a class="contact-page__brand" href="/">Stuffsus</a>
+            <a class="contact-page__back" href="/">← Back to store</a>
+        </div>
+
+        <h1 class="contact-page__title">Track your order</h1>
+        <p class="contact-page__lead">Enter your order number and the email address you used at checkout. No account needed.</p>
+
+        <form class="contact-form" id="track-form">
+            <label>Order number<input name="number" maxlength="40" required placeholder="SS-000000" autocomplete="off"></label>
+            <label>Email<input name="email" type="email" maxlength="200" required autocomplete="email"></label>
+            <div class="contact-form__status contact-form__wide" id="track-status" role="status"></div>
+            <div class="contact-form__wide">
+                <button class="btn btn--primary" type="submit" id="track-submit">Track order</button>
+            </div>
+        </form>
+
+        <section class="track-result" id="track-result" hidden aria-live="polite"></section>
+
+        <p class="contact-page__alt">Have an account? See every order and request returns from <a href="/#account">My Account → My Orders</a>. Need help? <a href="/contact.html">Contact us</a>.</p>
+    </main>
+    <script src="/js/track.js"></script>
+</body>
+</html>

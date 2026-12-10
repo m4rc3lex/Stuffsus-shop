@@ -1,0 +1,28 @@
+import { JSDOM, VirtualConsole } from 'jsdom';
+const base = process.env.TEST_BASE || 'http://localhost:5080';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const r=await fetch(base+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'admin@example.com',password:'Admin123!'})});
+const session=await r.json();
+const errors=[]; const vc=new VirtualConsole();
+vc.on('jsdomError',e=>errors.push(e.message)); vc.on('error',e=>errors.push(String(e)));
+const dom=await JSDOM.fromURL(base+'/admin.html',{runScripts:'dangerously',resources:'usable',pretendToBeVisual:true,virtualConsole:vc,
+ beforeParse(w){ w.fetch=(u,o)=>fetch(new URL(u,base),o); w.localStorage.setItem('stuffsus_token',session.token); w.localStorage.setItem('stuffsus_user',JSON.stringify(session.user)); w.HTMLElement.prototype.scrollIntoView=function(){}; w.scrollTo=function(){}; }});
+await sleep(2200);
+const d=dom.window.document;
+let pass=0,fail=0;
+const check=(n,c,x='')=>{if(c){pass++;console.log('OK  '+n);}else{fail++;console.log('FAIL '+n+' '+x);}};
+check('no JS errors',errors.length===0,errors.join('|'));
+check('app display flex',dom.window.getComputedStyle(d.getElementById('adm-app')).display==='flex');
+check('sidebar visible by default on desktop',!d.getElementById('adm-app').classList.contains('adm-app--side-hidden'));
+d.getElementById('adm-side-toggle').click();
+check('sidebar can be hidden',d.getElementById('adm-app').classList.contains('adm-app--side-hidden'));
+d.getElementById('adm-side-toggle').click();
+check('sidebar can be shown again',!d.getElementById('adm-app').classList.contains('adm-app--side-hidden'));
+d.querySelector('[data-panel="products"]').click();
+await sleep(700);
+check('products panel active',d.getElementById('panel-products').classList.contains('adm-panel--active'));
+check('products rows visible',d.querySelectorAll('#products-table tbody tr').length>=1,String(d.querySelectorAll('#products-table tbody tr').length));
+check('dashboard panel hidden',!d.getElementById('panel-dashboard').classList.contains('adm-panel--active'));
+console.log(`\n${pass} passed, ${fail} failed`);
+dom.window.close();
+process.exit(fail?1:0);

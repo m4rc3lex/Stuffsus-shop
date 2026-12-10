@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Stuffsus — Admin</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        body.adm { display:flex; min-height:100dvh; background:var(--bg-page); color:var(--text-primary); font-family:Arial,Helvetica,sans-serif; }
+        .adm-app { display:flex; flex:1; min-width:0; width:100%; }
+        .adm-side { width:230px; flex-shrink:0; background:var(--bg-surface); border-right:1px solid var(--border-soft); padding:22px 14px; display:flex; flex-direction:column; gap:6px; position:sticky; top:0; height:100dvh; z-index:96; }
+        .adm-app--side-hidden .adm-side { display:none; }
+        .adm-side-overlay { display:none; }
+        .adm-brand { font-size:1.35rem; font-weight:800; padding:0 10px 18px; letter-spacing:-.5px; }
+        .adm-brand small { display:block; font-size:.68rem; font-weight:600; color:var(--text-muted); letter-spacing:.08em; text-transform:uppercase; }
+        .adm-nav-btn { display:flex; align-items:center; gap:10px; width:100%; padding:11px 12px; border:none; border-radius:10px; background:none; color:var(--text-secondary); font:inherit; font-size:.9rem; font-weight:600; cursor:pointer; text-align:left; }
+        .adm-nav-btn:hover { background:var(--bg-hover); color:var(--text-primary); }
+        .adm-nav-btn--active { background:var(--color-secundario); color:var(--color-principal); }
+        .adm-side-foot { margin-top:auto; padding:12px 10px 0; border-top:1px solid var(--border-soft); font-size:.75rem; color:var(--text-muted); }
+        .adm-main { flex:1; min-width:0; padding:26px 30px 60px; }
+        .adm-top { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:24px; flex-wrap:wrap; }
+        .adm-title { font-size:1.55rem; font-weight:800; letter-spacing:-.4px; }
+        .adm-subtitle { font-size:.82rem; color:var(--text-muted); margin-top:4px; }
+        .adm-user { display:flex; align-items:center; gap:10px; font-size:.85rem; }
+        .adm-avatar { width:34px; height:34px; border-radius:50%; background:var(--color-secundario); color:var(--color-principal); display:grid; place-items:center; font-weight:800; }
+        .adm-link { color:var(--text-secondary); text-decoration:none; font-size:.85rem; border:1px solid var(--border-soft); padding:8px 13px; border-radius:20px; }
+        .adm-link:hover { background:var(--bg-hover); }
+        .adm-panel { display:none; }
+        .adm-panel--active { display:block; animation:fadeIn .2s ease; }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+        .adm-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:14px; margin-bottom:24px; }
+        .adm-card { background:var(--bg-surface); border:1px solid var(--border-soft); border-radius:14px; padding:18px; }
+        .adm-card__label { font-size:.76rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; font-weight:700; }
+        .adm-card__value { font-size:1.7rem; font-weight:800; margin-top:8px; letter-spacing:-.5px; }
+        .adm-card__hint { font-size:.74rem; color:var(--text-muted); margin-top:4px; }
+        .adm-section { background:var(--bg-surface); border:1px solid var(--border-soft); border-radius:14px; padding:20px; margin-bottom:20px; }
+        .adm-section__head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+        .adm-section__title { font-size:1.05rem; font-weight:800; }
+        .adm-grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px; }
+        .adm-grid-2 > .adm-section { margin-bottom:20px; }
+        .adm-chart { display:flex; align-items:flex-end; gap:5px; height:190px; padding:10px 2px 0; overflow-x:auto; }
+        .adm-chart__col { flex:1; min-width:16px; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:5px; }
+        .adm-chart__value { font-size:.62rem; color:var(--text-muted); font-weight:700; white-space:nowrap; }
+        .adm-chart__bar { width:100%; max-width:38px; min-height:3px; border-radius:6px 6px 0 0;
+            background:linear-gradient(180deg,var(--color-secundario),var(--text-secondary)); transition:height .35s ease; }
+        .adm-chart__bar:hover { opacity:.75; }
+        .adm-chart__label { font-size:.62rem; color:var(--text-muted); white-space:nowrap; }
+        .adm-chart__empty, .adm-empty--sm { padding:18px; color:var(--text-muted); font-size:.85rem; text-align:center; }
+        .adm-status-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; font-size:.8rem; }
+        .adm-status-row:last-child { margin-bottom:0; }
+        .adm-status-row__name { width:82px; color:var(--text-secondary); }
+        .adm-status-row__track { flex:1; height:10px; border-radius:6px; background:var(--bg-surface-2); overflow:hidden; }
+        .adm-status-row__fill { height:100%; border-radius:6px; background:var(--color-secundario); }
+        .adm-status-row__num { width:32px; text-align:right; font-weight:800; }
+        .adm-top-row { display:flex; justify-content:space-between; gap:12px; padding:9px 0; font-size:.83rem; border-bottom:1px solid var(--border-subtle); }
+        .adm-top-row:last-child { border-bottom:none; }
+        .adm-top-row__rank { width:22px; color:var(--text-muted); font-weight:800; }
+        .adm-top-row__name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .adm-top-row__num { font-weight:800; white-space:nowrap; }
+        .adm-backup-restore { border-left:1px solid var(--border-soft); padding-left:20px; }
+        .adm-table .adm-select { padding:6px 8px; font-size:.78rem; }
+        @media (max-width:700px) {
+            .adm-backup-restore { border-left:none; padding-left:0; border-top:1px solid var(--border-soft); padding-top:16px; }
+        }
+        .adm-table-wrap { overflow-x:auto; }
+        table.adm-table { width:100%; border-collapse:collapse; font-size:.85rem; }
+        .adm-table th { text-align:left; padding:10px 12px; color:var(--text-muted); font-size:.73rem; text-transform:uppercase; letter-spacing:.05em; border-bottom:1px solid var(--border-soft); white-space:nowrap; }
+        .adm-table td { padding:11px 12px; border-bottom:1px solid var(--border-subtle); vertical-align:middle; }
+        .adm-table tr:last-child td { border-bottom:none; }
+        .adm-table img { width:44px; height:44px; object-fit:contain; border-radius:8px; background:var(--bg-surface-2); }
+        .adm-badge { display:inline-block; padding:4px 10px; border-radius:20px; font-size:.72rem; font-weight:700; background:var(--bg-hover); color:var(--text-secondary); }
+        .adm-badge--ok { background:var(--accent-green-bg); color:var(--accent-green); }
+        .adm-badge--warn { background:#fff2e0; color:#a86a00; }
+        .adm-badge--bad { background:#ffeaea; color:var(--accent-red); }
+        .adm-bulk { display:flex; align-items:center; gap:12px; padding:10px 14px; margin-bottom:14px; border-radius:10px; background:var(--accent-green-bg); color:var(--accent-green); font-size:.84rem; font-weight:700; }
+        .adm-bulk[hidden] { display:none; }
+        .adm-bulk__count { flex:1; }
+        .adm-row-actions { display:flex; gap:6px; flex-wrap:wrap; }
+        .adm-btn { border:1px solid var(--border-soft); background:var(--bg-surface); color:var(--text-primary); border-radius:8px; padding:7px 11px; font:inherit; font-size:.79rem; font-weight:700; cursor:pointer; }
+        .adm-btn:hover { background:var(--bg-hover); }
+        .adm-btn--primary { background:var(--color-secundario); color:var(--color-principal); border-color:var(--color-secundario); }
+        .adm-btn--danger { color:var(--accent-red); }
+        .adm-btn--sm { padding:5px 8px; font-size:.74rem; }
+        .adm-input, .adm-select, .adm-textarea { width:100%; border:1px solid var(--border-medium); background:var(--bg-input); color:var(--text-primary); border-radius:8px; padding:9px 11px; font:inherit; font-size:.86rem; outline:none; }
+        .adm-input:focus, .adm-select:focus, .adm-textarea:focus { border-color:var(--text-primary); }
+        .adm-textarea { min-height:95px; resize:vertical; }
+        .adm-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+        .adm-field { display:flex; flex-direction:column; gap:6px; font-size:.78rem; font-weight:700; color:var(--text-secondary); }
+        .adm-field--wide { grid-column:1/-1; }
+        .adm-check { display:flex; align-items:center; gap:8px; font-size:.84rem; }
+        .adm-check input { width:16px; height:16px; accent-color:var(--color-secundario); }
+        .adm-modal { position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:200; padding:20px; }
+        .adm-modal--open { display:flex; }
+        .adm-modal__backdrop { position:absolute; inset:0; background:rgba(0,0,0,.5); }
+        .adm-modal__box { position:relative; width:100%; max-width:580px; max-height:88dvh; overflow:auto; background:var(--bg-page); border-radius:16px; padding:24px; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+        .adm-modal__title { font-size:1.2rem; font-weight:800; margin-bottom:18px; }
+        .adm-modal__actions { display:flex; justify-content:flex-end; gap:10px; margin-top:20px; }
+        .adm-modal__close { position:absolute; top:14px; right:16px; border:none; background:none; color:var(--text-muted); font-size:1.6rem; cursor:pointer; line-height:1; }
+        .adm-empty { text-align:center; color:var(--text-muted); padding:30px; font-size:.9rem; }
+        .adm-login { min-height:100dvh; display:grid; place-items:center; background:var(--bg-page); padding:20px; }
+        .adm-login__box { width:100%; max-width:360px; background:var(--bg-surface); border:1px solid var(--border-soft); border-radius:18px; padding:30px; }
+        .adm-login__box h1 { font-size:1.5rem; margin-bottom:6px; }
+        .adm-login__box p { font-size:.82rem; color:var(--text-muted); margin-bottom:22px; }
+        .adm-login__field { margin-bottom:14px; display:flex; flex-direction:column; gap:6px; font-size:.78rem; font-weight:700; }
+        .adm-login__err { color:var(--accent-red); font-size:.8rem; min-height:18px; margin:8px 0; }
+        .adm-login__btn { width:100%; margin-top:8px; }
+        .adm-preview { display:block; width:110px; height:110px; object-fit:contain; margin-top:10px; border:1px dashed var(--border-medium); border-radius:10px; background:var(--bg-surface-2); }
+        .adm-order-items { margin-top:10px; padding:10px; background:var(--bg-surface-2); border-radius:8px; font-size:.8rem; }
+        .adm-order-tracking { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+        .adm-order-timeline { margin-top:18px; padding-top:14px; border-top:1px solid var(--border-soft); }
+        .adm-order-timeline__row { display:flex; gap:10px; padding-bottom:10px; }
+        .adm-order-timeline__row:last-child { padding-bottom:0; }
+        .adm-order-timeline__dot { width:8px; height:8px; margin-top:4px; border-radius:50%; background:var(--color-secundario); flex-shrink:0; }
+        .adm-order-timeline__row > div { font-size:.8rem; line-height:1.45; }
+        .adm-message-body { margin-top:14px; padding:14px; border-radius:10px; background:var(--bg-surface-2); font-size:.86rem; line-height:1.6; white-space:pre-wrap; word-break:break-word; }
+        #ss-toasts { position:fixed; right:22px; bottom:22px; z-index:500; display:flex; flex-direction:column; gap:8px; }
+        .ss-toast { background:var(--color-secundario); color:var(--color-principal); padding:12px 18px; border-radius:10px; font-size:.85rem; box-shadow:0 6px 24px rgba(0,0,0,.2); transition:opacity .4s, transform .4s; }
+        .ss-toast--error { background:var(--accent-red); color:#fff; }
+        .ss-toast--out { opacity:0; transform:translateY(8px); }
+        @media (max-width:800px) {
+            .adm-side { position:fixed; left:0; top:0; height:100dvh; width:220px; box-shadow:4px 0 24px rgba(0,0,0,.25); }
+            .adm-app:not(.adm-app--side-hidden) .adm-side-overlay {
+                display:block; position:fixed; inset:0; z-index:95; background:rgba(0,0,0,.45);
+            }
+            .adm-main { padding:18px 14px 40px; }
+            .adm-form-grid { grid-template-columns:1fr; }
+        }
+    </style>
+</head>
+<body class="adm">
+    <!-- Login gate -->
+    <div class="adm-login" id="adm-login">
+        <form class="adm-login__box" id="adm-login-form">
+            <h1>Stuffsus Admin</h1>
+            <p>Sign in with an administrator account to manage the store.</p>
+            <label class="adm-login__field">Email<input class="adm-input" type="email" id="adm-email" placeholder="admin@example.com" autocomplete="username"></label>
+            <label class="adm-login__field">Password<input class="adm-input" type="password" id="adm-pass" autocomplete="current-password"></label>
+            <div class="adm-login__err" id="adm-login-error"></div>
+            <button class="adm-btn adm-btn--primary adm-login__btn" type="submit">Sign in</button>
+            <a class="adm-link" href="/index.html" style="display:block;text-align:center;margin-top:14px">← Back to store</a>
+        </form>
+    </div>
+
+    <!-- App -->
+    <div class="adm-app" id="adm-app" hidden>
+        <div class="adm-side-overlay" id="adm-side-overlay"></div>
+        <aside class="adm-side">
+            <div class="adm-brand">Stuffsus<small>Admin panel</small></div>
+            <button class="adm-nav-btn adm-nav-btn--active" data-panel="dashboard">📊 <span>Dashboard</span></button>
+            <button class="adm-nav-btn" data-panel="products">📦 <span>Products</span></button>
+            <button class="adm-nav-btn" data-panel="categories">🏷️ <span>Categories</span></button>
+            <button class="adm-nav-btn" data-panel="orders">🧾 <span>Orders</span></button>
+            <button class="adm-nav-btn" data-panel="returns">↩️ <span>Returns</span></button>
+            <button class="adm-nav-btn" data-panel="messages">📬 <span>Messages</span></button>
+            <button class="adm-nav-btn" data-panel="stockAlerts">🔔 <span>Stock alerts</span></button>
+            <button class="adm-nav-btn" data-panel="coupons">🎟️ <span>Coupons</span></button>
+            <button class="adm-nav-btn" data-panel="reviews">⭐ <span>Reviews</span></button>
+            <button class="adm-nav-btn" data-panel="users">👥 <span>Users</span></button>
+            <button class="adm-nav-btn" data-panel="site">⚙️ <span>Site content</span></button>
+            <button class="adm-nav-btn" data-panel="newsletter">✉️ <span>Newsletter</span></button>
+            <button class="adm-nav-btn" data-panel="audit">📜 <span>Audit log</span></button>
+            <button class="adm-nav-btn" data-panel="backup">💾 <span>Backup</span></button>
+            <div class="adm-side-foot"><button class="adm-nav-btn" id="adm-theme">🌗 <span>Theme</span></button><button class="adm-nav-btn" id="adm-logout">🚪 <span>Sign out</span></button></div>
+        </aside>
+        <main class="adm-main">
+            <div class="adm-top">
+                <div><div class="adm-title" id="adm-page-title">Dashboard</div><div class="adm-subtitle" id="adm-page-sub">Overview of your store</div></div>
+                <div class="adm-user">
+                    <button class="adm-btn adm-btn--sm" id="adm-side-toggle" title="Ocultar o mostrar el menú">☰ Menú</button>
+                    <span class="adm-avatar" id="adm-avatar">A</span><span id="adm-user-name">Admin</span><a class="adm-link" href="/index.html">View store ↗</a>
+                </div>
+            </div>
+
+            <section class="adm-panel adm-panel--active" id="panel-dashboard">
+                <div class="adm-cards" id="dash-cards"></div>
+                <div class="adm-section">
+                    <div class="adm-section__head"><div class="adm-section__title">Sales overview</div>
+                        <select class="adm-select" id="dash-days" style="width:auto">
+                            <option value="7">Last 7 days</option>
+                            <option value="14" selected>Last 14 days</option>
+                            <option value="30">Last 30 days</option>
+                            <option value="90">Last 90 days</option>
+                        </select>
+                    </div>
+                    <div class="adm-chart" id="dash-sales-chart"></div>
+                </div>
+                <div class="adm-grid-2">
+                    <div class="adm-section"><div class="adm-section__head"><div class="adm-section__title">Orders by status</div></div><div id="dash-status-chart"></div></div>
+                    <div class="adm-section"><div class="adm-section__head"><div class="adm-section__title">Top products</div></div><div id="dash-top-products"></div></div>
+                </div>
+                <div class="adm-section"><div class="adm-section__head"><div class="adm-section__title">Recent orders</div><button class="adm-btn adm-btn--sm" data-goto="orders">View all</button></div><div class="adm-table-wrap" id="dash-orders"></div></div>
+                <div class="adm-section"><div class="adm-section__head"><div class="adm-section__title">Low stock</div><button class="adm-btn adm-btn--sm" data-goto="products">Manage products</button></div><div class="adm-table-wrap" id="dash-stock"></div></div>
+            </section>
+
+            <section class="adm-panel" id="panel-products">
+                <div class="adm-section"><div class="adm-section__head"><div><div class="adm-section__title">Products</div><div class="adm-subtitle" id="products-count"></div></div><div class="adm-row-actions"><button class="adm-btn" data-export="products">⬇ Export CSV</button><button class="adm-btn adm-btn--primary" id="product-new">+ New product</button></div></div>
+                    <div class="adm-filter-bar">
+                        <input class="adm-input" id="product-search" placeholder="Search name, description or category" style="min-width:220px">
+                        <select class="adm-select" id="product-category"><option value="">All categories</option></select>
+                        <select class="adm-select" id="product-status">
+                            <option value="">All statuses</option>
+                            <option value="active">Active</option>
+                            <option value="hidden">Hidden</option>
+                        </select>
+                        <select class="adm-select" id="product-stock">
+                            <option value="">All stock</option>
+                            <option value="in">In stock</option>
+                            <option value="low">Low stock (≤10)</option>
+                            <option value="out">Out of stock</option>
+                        </select>
+                        <button class="adm-btn" id="product-filter-apply">Filter</button>
+                        <button class="adm-btn" id="product-filter-clear">Clear</button>
+                    </div>
+                    <div class="adm-bulk" id="products-bulk" hidden>
+                        <span class="adm-bulk__count" id="bulk-count">0 productos seleccionados</span>
+                        <button class="adm-btn adm-btn--sm" id="bulk-clear">Limpiar selección</button>
+                        <button class="adm-btn adm-btn--sm adm-btn--danger" id="bulk-delete">🗑 Eliminar seleccionados</button>
+                    </div>
+                    <div class="adm-table-wrap" id="products-table"></div>
+                    <div class="adm-pager" id="products-pager"></div>
+                </div>
+            </section>
+
+            <section class="adm-panel" id="panel-categories">
+                <div class="adm-section"><div class="adm-section__head"><div><div class="adm-section__title">Categories</div><div class="adm-subtitle">Organize the products shown in the shop menu.</div></div><button class="adm-btn adm-btn--primary" id="category-new">+ New category</button></div><div class="adm-table-wrap" id="categories-table"></div></div>
+            </section>
+
+            <section class="adm-panel" id="panel-orders">
+                <div class="adm-section"><div class="adm-section__head"><div><div class="adm-section__title">Orders</div><div class="adm-subtitle" id="orders-count"></div></div><button class="adm-btn" data-export="orders">⬇ Export CSV</button></div>
+                    <div class="adm-filter-bar">
+                        <input class="adm-input" id="order-search" placeholder="Order, customer, email or tracking" style="min-width:220px">
+                        <select class="adm-select" id="order-status">
+                            <option value="">All statuses</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Shipped">Shipped</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                        <input class="adm-input" id="order-from" type="date" aria-label="From date">
+                        <input class="adm-input" id="order-to" type="date" aria-label="To date">
+                        <button class="adm-btn" id="order-filter-apply">Filter</button>
+                        <button class="adm-btn" id="order-filter-clear">Clear</button>
+                    </div>
+                    <div class="adm-bulk" id="orders-bulk" hidden>
+                        <span class="adm-bulk__count" id="orders-bulk-count">0 pedidos seleccionados</span>
+                        <select class="adm-select" id="orders-bulk-status" style="width:auto">
+                            <option value="Pending">Pending</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Shipped">Shipped</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                        <button class="adm-btn adm-btn--sm" id="orders-bulk-apply">Aplicar estado</button>
+                        <button class="adm-btn adm-btn--sm adm-btn--danger" id="orders-bulk-delete">🗑 Eliminar</button>
+                    </div>
+                    <div class="adm-table-wrap" id="orders-table"></div>
+                    <div class="adm-pager" id="orders-pager"></div>
+                </div>
+            </section>
+
+            <section class="adm-panel" id="panel-returns">
+                <div class="adm-section">
+                    <div class="adm-section__head">
+                        <div><div class="adm-section__title">Returns &amp; refunds</div><div class="adm-subtitle" id="returns-count">Review and resolve customer return requests</div></div>
+                        <div class="adm-row-actions">
+                            <button class="adm-btn" data-export="returns">⬇ Export CSV</button>
+                            <select class="adm-select" id="return-status" style="width:auto">
+                                <option value="">All statuses</option>
+                                <option value="Requested">Requested</option>
+                                <option value="Approved">Approved</option>
+                                <option value="Rejected">Rejected</option>
+                                <option value="Refunded">Refunded</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                            <input class="adm-input" id="return-search" placeholder="Order, customer, email or product" style="width:220px">
+                            <button class="adm-btn" id="return-refresh">Refresh</button>
+                        </div>
+                    </div>
+                    <div class="adm-table-wrap" id="returns-table"></div>
+                    <div class="adm-pager" id="returns-pager"></div>
+                </div>
+            </section>
+
+            <section class="adm-panel" id="panel-messages">
+                <div class="adm-section">
+                    <div class="adm-section__head">
+                        <div><div class="adm-section__title">Contact inbox</div><div class="adm-subtitle" id="messages-count">Messages sent from the contact form</div></div>
+                        <div class="adm-row-actions">
+                            <select class="adm-select" id="message-status" style="width:auto">
+                                <option value="unread">Unread</option>
+                                <option value="">All</option>
+                                <option value="read">Read</option>
+                            </select>
+                            <input class="adm-input" id="message-search" placeholder="Search name, email or text" style="width:200px">
+                            <button class="adm-btn" id="message-refresh">Refresh</button>
+                        </div>
+                    </div>
+                    <div class="adm-bulk" id="messages-bulk" hidden>
+                        <span class="adm-bulk__count" id="messages-bulk-count"></span>
+                        <button class="adm-btn adm-btn--sm" id="messages-bulk-read">✓ Mark read</button>
+                        <button class="adm-btn adm-btn--sm adm-btn--danger" id="messages-bulk-delete">🗑 Delete</button>
+                    </div>
+                    <div class="adm-table-wrap" id="messages-table"></div>
+                </div>
+            </section>
+
+            <section class="adm-panel" id="panel-stockAlerts">
+                <div class="adm-section">
+                    <div class="adm-section__head">
+                        <div><div class="adm-section__title">Back-in-stock alerts</div><div class="adm-subtitle" id="stock-alerts-count">Customers waiting for a product to return</div></div>
+                        <div class="adm-row-actions">
+                            <select class="adm-select" id="stock-alert-status" style="width:auto">
+                                <option value="pending">Pending</option>
+                                <option value="">All</option>
+                                <option value="notified">Notified</option>
+                            </select>
+                            <button class="adm-btn" id="stock-alert-refresh">Refresh</button>
+                        </div>
+                    </div>
+                    <div class="adm-bulk" id="stock-alerts-bulk" hidden>
+                        <span class="adm-bulk__count" id="stock-alerts-bulk-count"></span>
+                        <button class="adm-btn adm-btn--sm adm-btn--danger" id="stock-alerts-bulk-delete">🗑 Delete</button>
+                    </div>
+                    <div class="adm-table-wrap" id="stock-alerts-table"></div>
+                </div>
+            </section>
+
+            <section class="adm-panel" id="panel-coupons">
+                <div class="adm-section"><div class="adm-section__head"><div><div class="adm-section__title">Coupons</div><div class="adm-subtitle">Percent or fixed discounts applied at checkout.</div></div><button class="adm-btn adm-btn--primary" id="coupon-new">+ New coupon</button></div><div class="adm-table-wrap" id="coupons-table"></div></div>
+            </section>
+
+            <section class="adm-panel" id="panel-users">
+                <div class="adm-section"><div class="adm-section__head"><div><div class="adm-section__title">Users</div><div class="adm-subtitle" id="users-count"></div></div><div class="adm-row-actions"><button class="adm-btn" data-export="users">⬇ Export CSV</button><button class="adm-btn adm-btn--primary" id="user-new">+ New user</button></div></div>
+                    <div class="adm-filter-bar">
+                        <input class="adm-input" id="user-search" placeholder="Search name or email" style="min-width:200px">
+                        <select class="adm-select" id="user-role">
+                            <option value="">All roles</option>
+                            <option value="Admin">Admins</option>
+                            <option value="Customer">Customers</option>
+                        </select>
+                        <select class="adm-select" id="user-status">
+                            <option value="">All statuses</option>
+                            <option value="active">Active</option>
+                            <option value="disabled">Disabled</option>
+                        </select>
+                        <button class="adm-btn" id="user-filter-apply">Filter</button>
+                        <button class="adm-btn" id="user-filter-clear">Clear</button>
+                    </div>
+                    <div class="adm-bulk" id="users-bulk" hidden>
+                        <span class="adm-bulk__count" id="users-bulk-count">0 usuarios seleccionados</span>
+                        <button class="adm-btn adm-btn--sm" id="users-bulk-enable">Activar</button>
+                        <button class="adm-btn adm-btn--sm" id="users-bulk-disable">Desactivar</button>
+                        <button class="adm-btn adm-btn--sm adm-btn--danger" id="users-bulk-delete">🗑 Eliminar</button>
+                    </div>
+                    <div class="adm-table-wrap" id="users-table"></div>
+                    <div class="adm-pager" id="users-pager"></div>
+                </div>
+            </section>
+
+            <section class="adm-panel" id="panel-reviews">
+                <div class="adm-section">
+                    <div class="adm-section__head">
+                        <div><div class="adm-section__title">Product reviews</div><div class="adm-subtitle" id="reviews-count"></div></div>
+                        <div class="adm-row-actions">
+                            <select class="adm-select" id="review-status" style="width:auto">
+                                <option value="pending">Pending</option>
+                                <option value="approved">Approved</option>
+                                <option value="rejected">Rejected</option>
+                                <option value="">All</option>
+                            </select>
+                            <input class="adm-input" id="review-search" placeholder="Search text or product" style="width:190px">
+                            <button class="adm-btn" id="review-refresh">Refresh</button>
+                        </div>
+                    </div>
+                    <div class="adm-bulk" id="reviews-bulk" hidden>
+                        <span class="adm-bulk__count" id="reviews-bulk-count"></span>
+                        <button class="adm-btn adm-btn--sm" id="reviews-bulk-approve">✓ Approve</button>
+                        <button class="adm-btn adm-btn--sm" id="reviews-bulk-reject">✕ Reject</button>
+                        <button class="adm-btn adm-btn--sm adm-btn--danger" id="reviews-bulk-delete">🗑 Delete</button>
+                    </div>
+                    <div class="adm-table-wrap" id="reviews-table"></div>
+                </div>
+            </section>
+
+            <section class="adm-panel" id="panel-site">
+                <div class="adm-section"><div class="adm-section__head"><div class="adm-section__title">Site content</div></div>
+                    <form class="adm-form-grid" id="site-form">
+                        <label class="adm-field">Brand<input class="adm-input" name="brand"></label>
+                        <label class="adm-field">Header word<input class="adm-input" name="headerWord"></label>
+                        <label class="adm-field adm-field--wide">Tagline<input class="adm-input" name="tagline"></label>
+                        <label class="adm-field adm-field--wide">CTA heading<input class="adm-input" name="ctaHeading"></label>
+                        <label class="adm-field">CTA title<input class="adm-input" name="ctaTitle"></label>
+                        <label class="adm-field">Contact email<input class="adm-input" name="contactEmail" type="email"></label>
+                        <label class="adm-field adm-field--wide">CTA text<textarea class="adm-textarea" name="ctaText"></textarea></label>
+                        <label class="adm-field adm-field--wide">Support / shipping text<input class="adm-input" name="supportText"></label>
+                        <label class="adm-field">Free shipping over ($)<input class="adm-input" name="freeShippingThreshold" type="number" min="0" step="0.01"></label>
+                        <label class="adm-field">Shipping fee ($)<input class="adm-input" name="shippingFee" type="number" min="0" step="0.01"></label>
+                        <label class="adm-field">Tax rate (%)<input class="adm-input" name="taxRate" type="number" min="0" max="100" step="0.01"></label>
+                        <div class="adm-field adm-field--wide"><span class="adm-subtitle"><strong>Currency rates</strong> — value of 1 USD in each currency (the catalog is always priced in USD).</span></div>
+                        <label class="adm-field">EUR (€)<input class="adm-input" name="rateEUR" type="number" min="0.0001" step="0.0001"></label>
+                        <label class="adm-field">GBP (£)<input class="adm-input" name="rateGBP" type="number" min="0.0001" step="0.0001"></label>
+                        <label class="adm-field">JPY (¥)<input class="adm-input" name="rateJPY" type="number" min="0.0001" step="0.01"></label>
+                        <label class="adm-field">CAD (C$)<input class="adm-input" name="rateCAD" type="number" min="0.0001" step="0.0001"></label>
+                        <label class="adm-field">AUD (A$)<input class="adm-input" name="rateAUD" type="number" min="0.0001" step="0.0001"></label>
+                        <label class="adm-field adm-field--wide">Footer copyright<input class="adm-input" name="footerCopyright"></label>
+                        <div class="adm-field--wide"><button class="adm-btn adm-btn--primary" type="submit">Save changes</button></div>
+                    </form>
+                </div>
+            </section>
+
+            <section class="adm-panel" id="panel-newsletter">
+                <div class="adm-section">
+                    <div class="adm-section__head"><div><div class="adm-section__title">Send a campaign</div><div class="adm-subtitle" id="campaign-count">Email every newsletter subscriber.</div></div></div>
+                    <div class="adm-campaign">
+                        <label class="adm-field">Subject<input class="adm-input" id="campaign-subject" maxlength="160" placeholder="New arrivals this week"></label>
+                        <label class="adm-field">Message<textarea class="adm-textarea" id="campaign-body" maxlength="4000" placeholder="Tell your subscribers what is new…"></textarea></label>
+                        <div class="adm-row-actions">
+                            <button class="adm-btn adm-btn--primary" id="campaign-send">Send campaign</button>
+                            <span class="adm-subtitle" id="campaign-status"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="adm-section"><div class="adm-section__head"><div class="adm-section__title">Newsletter subscribers</div><button class="adm-btn" data-export="subscribers">⬇ Export CSV</button></div>
+                    <div class="adm-bulk" id="newsletter-bulk" hidden>
+                        <span class="adm-bulk__count" id="newsletter-bulk-count">0 suscriptores seleccionados</span>
+                        <button class="adm-btn adm-btn--sm adm-btn--danger" id="newsletter-bulk-delete">🗑 Eliminar</button>
+                    </div>
+                    <div class="adm-table-wrap" id="newsletter-table"></div></div>
+            </section>
+
+            <section class="adm-panel" id="panel-audit">
+                <div class="adm-section"><div class="adm-section__head"><div><div class="adm-section__title">Audit log</div><div class="adm-subtitle">Who changed what and when.</div></div>
+                    <div class="adm-row-actions">
+                        <select class="adm-select" id="audit-entity" style="width:auto">
+                            <option value="">All entities</option>
+                            <option value="product">Products</option>
+                            <option value="category">Categories</option>
+                            <option value="order">Orders</option>
+                            <option value="message">Messages</option>
+                            <option value="stock-alert">Stock alerts</option>
+                            <option value="user">Users</option>
+                            <option value="coupon">Coupons</option>
+                            <option value="review">Reviews</option>
+                            <option value="site">Site</option>
+                            <option value="database">Database</option>
+                            <option value="file">Files</option>
+                        </select>
+                        <input class="adm-input" id="audit-actor" placeholder="Filter by email" style="width:180px">
+                        <button class="adm-btn" id="audit-refresh">Refresh</button>
+                    </div>
+                </div><div class="adm-table-wrap" id="audit-table"></div></div>
+            </section>
+
+            <section class="adm-panel" id="panel-backup">
+                <div class="adm-section">
+                    <div class="adm-section__head"><div><div class="adm-section__title">Backup & restore</div><div class="adm-subtitle">Download a consistent SQLite snapshot or restore a previous copy.</div></div></div>
+                    <div class="adm-grid-2">
+                        <div>
+                            <h3 class="adm-section__title" style="font-size:.95rem">Download backup</h3>
+                            <p class="adm-subtitle" style="margin:8px 0 14px">Creates a timestamped copy in <code>data/backups</code> and downloads it. Includes products, orders, users and settings.</p>
+                            <button class="adm-btn adm-btn--primary" id="backup-download">⬇ Download backup</button>
+                        </div>
+                        <div class="adm-backup-restore">
+                            <h3 class="adm-section__title" style="font-size:.95rem">Restore backup</h3>
+                            <p class="adm-subtitle" style="margin:8px 0 14px">This replaces the live database. A safety copy of the current database is created first. Type <strong>RESTORE</strong> to confirm.</p>
+                            <label class="adm-field">Backup file (.db)<input class="adm-input" type="file" id="restore-file" accept=".db,application/octet-stream"></label>
+                            <label class="adm-field" style="margin-top:10px">Confirmation<input class="adm-input" id="restore-confirm" placeholder="RESTORE"></label>
+                            <button class="adm-btn adm-btn--danger" id="restore-run" style="margin-top:12px">Restore database</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="adm-section">
+                    <div class="adm-section__head"><div><div class="adm-section__title">Health</div><div class="adm-subtitle">Live status of the API and database.</div></div><button class="adm-btn" id="health-refresh">Refresh</button></div>
+                    <div id="health-status" class="adm-empty">Loading…</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Generic modal -->
+    <div class="adm-modal" id="adm-modal">
+        <div class="adm-modal__backdrop" data-close-modal></div>
+        <div class="adm-modal__box">
+            <button class="adm-modal__close" data-close-modal aria-label="Close">×</button>
+            <div class="adm-modal__title" id="adm-modal-title">Edit</div>
+            <form id="adm-modal-form"></form>
+        </div>
+    </div>
+    <div id="ss-toasts"></div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/admin.js"></script>
+</body>
+</html>

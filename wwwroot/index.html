@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Stuffsus — everything you need for home, phone, music, gaming and security.">
+    <meta name="theme-color" content="#282828">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Stuffsus">
+    <meta property="og:title" content="Stuffsus — Give All You Need">
+    <meta property="og:description" content="Everything you need for home, phone, music, gaming and security.">
+    <meta property="og:image" content="/img/product1.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Stuffsus — Give All You Need">
+    <meta name="twitter:description" content="Everything you need for home, phone, music, gaming and security.">
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="canonical" id="canonical-link" href="/">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "name": "Stuffsus",
+          "description": "Everything you need for home, phone, music, gaming and security.",
+          "logo": "/img/icon-512.png"
+        },
+        {
+          "@type": "WebSite",
+          "name": "Stuffsus",
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": "/?search={search_term_string}",
+            "query-input": "required name=search_term_string"
+          }
+        }
+      ]
+    }
+    </script>
+    <link rel="stylesheet" href="/style.css">
+    <title>Stuffsus — Give All You Need</title>
+</head>
+<body>
+    <a class="skip-link" href="#shop-products">Skip to products</a>
+    <input type="checkbox" id="sidebar-toggle" class="sidebar__toggle">
+    <label for="sidebar-toggle" class="sidebar__overlay"></label>
+
+    <header class="header" data-section="home">
+        <nav class="header__topbar">
+            <h1 class="header__logo-text" id="brand-logo">Stuffsus</h1>
+            <ul class="header__nav-list">
+                <li class="header__nav-item"><a href="#" data-target="home" data-i18n="home">Home</a></li>
+                <li class="header__nav-item"><a href="#" data-target="shop" data-i18n="shop">Shop</a></li>
+                <li class="header__nav-item"><a href="#" data-target="cta" data-i18n="blog">Blog</a></li>
+            </ul>
+            <div class="header__tool-list">
+                <a href="#" id="nav-search-btn" aria-label="Search" data-i18n-aria="search"><img src="/img/search.svg" class="header__tool-icon" alt="Search"></a>
+                <a href="#" id="nav-cart-btn" class="header__cart-btn" aria-label="Cart" data-i18n-aria="cart"><img src="/img/carshoping.svg" class="header__tool-icon" alt="Cart"><span class="header__cart-badge" id="cart-badge">0</span></a>
+                <a href="#" id="nav-user-btn" class="header__user-btn" aria-label="Account" data-i18n-aria="account"><img src="/img/user.svg" class="header__tool-icon header__user-icon-img" id="nav-user-icon" alt="Account"><span class="header__user-initial" id="nav-user-initial"></span></a>
+            </div>
+            <label for="sidebar-toggle" class="header__menu-btn" aria-label="Open menu">
+                <img src="/img/menu.svg" alt="Menu">
+            </label>
+        </nav>
+        <h2 class="header__bg-text" id="header-word">Shop</h2>
+        <div class="header__bottom-bar">
+            <h2 class="header__tagline" id="site-tagline">Give All You Need</h2>
+            <form class="header__search-bar" id="search-form">
+                <input class="header__search-bar-field" id="main-search" type="search" placeholder="Search on Stuffsus" aria-label="Search products" data-i18n-placeholder="search">
+                <button type="submit" class="header__search-bar-btn" id="search-btn" data-i18n="searchBtn">Search</button>
+                <div class="search-suggest" id="search-suggest" hidden></div>
+            </form>
+        </div>
+    </header>
+
+    <aside class="sidebar">
+        <div class="sidebar__header">
+            <span class="sidebar__logo" id="sidebar-logo">Stuffsus</span>
+            <label for="sidebar-toggle" class="sidebar__close" aria-label="Close menu">
+                <img src="/img/close.svg" class="sidebar__close-icon" alt="Close">
+            </label>
+        </div>
+        <nav class="sidebar__nav">
+            <a href="#" data-target="home" class="sidebar__nav-link"><img src="/img/house.svg" class="sidebar__nav-icon" alt=""><span data-i18n="home">Home</span></a>
+            <a href="#" data-target="shop" class="sidebar__nav-link sidebar__nav-link--active"><img src="/img/bags.svg" class="sidebar__nav-icon" alt=""><span data-i18n="shop">Shop</span></a>
+            <a href="#" data-target="cta" class="sidebar__nav-link"><img src="/img/file.svg" class="sidebar__nav-icon" alt=""><span data-i18n="blog">Blog</span></a>
+        </nav>
+        <div class="sidebar__divider"></div>
+        <div class="sidebar__tools">
+            <a href="#" class="sidebar__action-link" id="sidebar-cart"><img src="/img/carshoping.svg" class="sidebar__action-icon" alt=""><span data-i18n="cart">Cart</span></a>
+            <a href="#" class="sidebar__action-link" id="sidebar-account"><img src="/img/user.svg" class="sidebar__action-icon" alt=""><span data-i18n="account">Account</span></a>
+        </div>
+    </aside>
+
+    <main class="shop" data-section="shop">
+        <div class="shop__box">
+            <div class="shop__grid">
+                <div class="shop__menu">
+                    <h2 class="shop__menu-title" data-i18n="category">Category</h2>
+                    <details open class="shop__details">
+                        <summary class="shop__summary shop__summary--open">
+                            <div class="shop__summary-inner">
+                                <i><img src="/img/bag.svg" class="shop__category-icon" alt=""></i>
+                                <span data-i18n="allProducts">All Products</span>
+                            </div>
+                        </summary>
+                        <ul class="shop__submenu" id="category-list">
+                            <li class="shop__category-item shop__category-item--active">
+                                <img src="/img/bag.svg" class="shop__item-icon" alt="">
+                                <a href="#" data-category="" data-i18n="allProducts">All products</a>
+                            </li>
+                        </ul>
+                    </details>
+                    <details class="shop__details">
+                        <summary class="shop__summary"><div class="shop__summary-inner"><i><img src="/img/stars.svg" class="shop__category-icon" alt=""></i><span data-i18n="bestSellers">Best Sellers</span></div></summary>
+                        <ul class="shop__submenu" id="best-list"></ul>
+                    </details>
+                </div>
+                <div class="shop__content">
+                    <div class="ss-filters">
+                        <label class="ss-filter-field"><span data-i18n="sortLabel">Ordenar por</span>
+                            <select id="sort-select" class="ss-filter-select">
+                                <option value="default" data-i18n="sortDefault">Relevancia</option>
+                                <option value="price-asc" data-i18n="sortPriceAsc">Precio: menor a mayor</option>
+                                <option value="price-desc" data-i18n="sortPriceDesc">Precio: mayor a menor</option>
+                                <option value="rating" data-i18n="sortRating">Mejor valorados</option>
+                                <option value="newest" data-i18n="sortNewest">Novedades</option>
+                            </select>
+                        </label>
+                        <label class="ss-filter-field"><span data-i18n="priceMin">Precio mín.</span>
+                            <input id="price-min" class="ss-filter-input" type="number" min="0" step="1" placeholder="0">
+                        </label>
+                        <label class="ss-filter-field"><span data-i18n="priceMax">Precio máx.</span>
+                            <input id="price-max" class="ss-filter-input" type="number" min="0" step="1" placeholder="999">
+                        </label>
+                        <button class="btn btn--secondary ss-filter-btn" id="filter-apply" data-i18n="apply">Aplicar</button>
+                        <button class="btn btn--secondary ss-filter-btn" id="filter-reset" data-i18n="clear">Limpiar</button>
+                    </div>
+                    <div class="ss-active-filters" id="filter-chips"></div>
+                    <div class="shop__grid-products" id="shop-products"></div>
+                    <div class="shop__pager">
+                        <div class="pager__numbers" id="pager-numbers"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <section class="recent" id="recent-section" hidden>
+            <div class="explore__heading">
+                <h2 class="explore__heading-text" data-i18n="recentlyViewed">Recently viewed</h2>
+            </div>
+            <div class="explore__slider" id="recent-products"></div>
+        </section>
+
+        <section class="explore">
+            <div class="explore__heading">
+                <h2 class="explore__heading-text" data-i18n="explore">Explore our recommendations</h2>
+                <div class="explore__controls">
+                    <a href="#" class="explore__btn explore__btn--prev" aria-label="Previous"><img src="/img/back.svg" class="pager__arrow-icon" alt="Previous"></a>
+                    <a href="#" class="explore__btn explore__btn--next" aria-label="Next"><img src="/img/back.svg" class="pager__arrow-icon pager__arrow--right" alt="Next"></a>
+                </div>
+            </div>
+            <div class="explore__slider" id="explore-products"></div>
+        </section>
+    </main>
+
+    <section class="cta" data-section="cta">
+        <div class="cta__inner">
+            <div class="cta__left">
+                <h2 class="cta__heading" id="cta-heading">Ready to Get<br>Our New Stuff?</h2>
+                <form class="cta__email-bar" id="newsletter-form">
+                    <input class="cta__email-field" type="email" id="newsletter-email" placeholder="Your Email" aria-label="Your email" required>
+                    <button type="submit" class="cta__email-btn">Send</button>
+                </form>
+                <p class="cta__support" id="cta-support"></p>
+            </div>
+            <div class="cta__right">
+                <h3 class="cta__description-title" id="cta-title">Stuffsus for Homes and Needs</h3>
+                <p class="cta__description-text" id="cta-text"></p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer" id="footer">
+        <div class="footer__columns">
+            <div class="footer__col">
+                <h4 class="footer__heading" data-i18n="footerAbout">About</h4>
+                <ul class="footer__link-list">
+                    <li><a href="#" data-target="cta" data-i18n="blog">Blog</a></li>
+                    <li><a href="#" data-target="home">Our Story</a></li>
+                    <li><a href="/contact.html" id="footer-email">Contact Us</a></li>
+                </ul>
+            </div>
+            <div class="footer__col">
+                <h4 class="footer__heading" data-i18n="footerSupport">Support</h4>
+                <ul class="footer__link-list">
+                    <li><a href="#" id="footer-orders" data-i18n="myOrdersLink">My Orders</a></li>
+                    <li><a href="/track.html" id="footer-track" data-i18n="trackOrderLink">Track order</a></li>
+                    <li><a href="/legal.html#shipping" data-i18n="shippingLink">Shipping</a></li>
+                    <li><a href="/legal.html#returns" data-i18n="returnsLink">Returns</a></li>
+                    <li><a href="/legal.html#faq" data-i18n="faqLink">FAQ</a></li>
+                </ul>
+            </div>
+            <div class="footer__col footer__col--right">
+                <h4 class="footer__heading" data-i18n="footerSocial">Social Media</h4>
+                <div class="footer__social-list">
+                    <a href="https://x.com" target="_blank" rel="noopener" class="footer__social-btn"><img src="/img/x.png" class="footer__social-btn-img" alt="X"></a>
+                    <a href="https://facebook.com" target="_blank" rel="noopener" class="footer__social-btn"><img src="/img/facebook.png" class="footer__social-btn-img" alt="Facebook"></a>
+                    <a href="https://discord.com" target="_blank" rel="noopener" class="footer__social-btn"><img src="/img/discord.png" class="footer__social-btn-img" alt="Discord"></a>
+                    <a href="https://instagram.com" target="_blank" rel="noopener" class="footer__social-btn"><img src="/img/ig.png" class="footer__social-btn-img" alt="Instagram"></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer__bar">
+            <p class="footer__copyright" id="footer-copyright">Copyright © 2026 Stuffsus. All Rights Reserved</p>
+            <div class="footer__legal-list"><a href="/legal.html#terms" data-i18n="terms">Terms of Service</a><a href="/legal.html#privacy" data-i18n="privacy">Privacy Policy</a><a href="/legal.html#cookies" data-i18n="cookies">Cookies</a></div>
+        </div>
+    </footer>
+
+    <!-- Cart -->
+    <div class="cart-drawer" id="cart-drawer">
+        <div class="cart-drawer__header">
+            <h2 class="cart-drawer__title" data-i18n="yourCart">Your Cart</h2>
+            <button class="cart-drawer__close" id="cart-close" aria-label="Close cart"><img src="/img/close.svg" class="cart-drawer__close-icon" alt="Close"></button>
+        </div>
+        <div class="cart-drawer__overlay" id="cart-overlay"></div>
+        <div class="cart-drawer__body" id="cart-body"><p class="cart-drawer__empty" data-i18n="cartEmpty">Your cart is empty</p></div>
+        <div class="cart-drawer__footer">
+            <div class="cart-drawer__total"><span class="cart-drawer__total-label" data-i18n="total">Total</span><span class="cart-drawer__total-price" id="cart-total" data-usd="0">$0.00</span></div>
+            <button class="cart-drawer__checkout" id="cart-checkout" data-i18n="checkout">Checkout</button>
+        </div>
+    </div>
+    <div class="cart-drawer__backdrop" id="cart-backdrop"></div>
+
+    <!-- Checkout -->
+    <div class="ss-modal" id="checkout-modal">
+        <div class="ss-modal__backdrop" data-close-modal="checkout-modal"></div>
+        <div class="ss-modal__box">
+            <button class="ss-modal__close" data-close-modal="checkout-modal" aria-label="Close">×</button>
+            <h2 class="ss-modal__title" data-i18n="checkoutTitle">Checkout</h2>
+            <p class="ss-modal__subtitle" id="checkout-summary"></p>
+            <form id="checkout-form" class="ss-form">
+                <label class="ss-field ss-field--wide" id="checkout-address-wrap" hidden>
+                    <span data-i18n="savedAddress">Saved address</span>
+                    <select id="checkout-address-select"></select>
+                </label>
+                <div class="ss-form__grid">
+                    <label class="ss-field"><span data-i18n="fullName">Full name</span><input name="customerName" required autocomplete="name"></label>
+                    <label class="ss-field"><span data-i18n="email">Email</span><input name="email" type="email" required autocomplete="email"></label>
+                    <label class="ss-field"><span data-i18n="phone">Phone</span><input name="phone" type="tel" autocomplete="tel"></label>
+                    <label class="ss-field"><span data-i18n="country">Country</span><input name="country" autocomplete="country-name"></label>
+                    <label class="ss-field ss-field--wide"><span data-i18n="address">Address</span><input name="address" required autocomplete="street-address"></label>
+                    <label class="ss-field"><span data-i18n="city">City</span><input name="city" autocomplete="address-level2"></label>
+                    <label class="ss-field"><span data-i18n="zip">ZIP code</span><input name="zip" autocomplete="postal-code"></label>
+                    <label class="ss-field ss-field--wide"><span data-i18n="payment">Payment method</span>
+                        <select name="paymentMethod"><option value="Card" data-i18n="payByCard">Credit / debit card</option><option value="PayPal" data-i18n="payPal">PayPal</option><option value="Cash" data-i18n="cash">Cash on delivery</option></select>
+                    </label>
+                    <label class="ss-field ss-field--wide"><span data-i18n="orderNote">Order note (optional)</span><textarea name="note" rows="2" maxlength="1000" data-i18n-placeholder="orderNotePlaceholder" placeholder="Delivery instructions, gift message…"></textarea></label>
+                </div>
+                <label class="ss-check" id="checkout-save-address-wrap" hidden>
+                    <input type="checkbox" id="checkout-save-address"> <span data-i18n="saveAddress">Save this address to my account</span>
+                </label>
+                <div class="ss-field ss-field--wide ss-coupon-row">
+                    <span data-i18n="coupon">Cupon de descuento</span>
+                    <div class="ss-coupon-input">
+                        <input id="coupon-code" placeholder="Ej. WELCOME10" autocomplete="off" data-i18n-placeholder="couponPlaceholder">
+                        <button type="button" class="btn btn--secondary ss-filter-btn" id="coupon-apply" data-i18n="couponApply">Aplicar</button>
+                    </div>
+                    <span class="ss-coupon-msg" id="coupon-msg"></span>
+                </div>
+                <div class="ss-breakdown" id="checkout-breakdown"></div>
+                <div class="ss-modal__actions">
+                    <button type="button" class="btn btn--secondary" data-close-modal="checkout-modal" data-i18n="cancel">Cancel</button>
+                    <button type="submit" class="btn btn--primary" id="checkout-submit" data-i18n="placeOrder">Place Order</button>
+                </div>
+            </form>
+            <div class="ss-order-success" id="order-success" hidden>
+                <h3 data-i18n="orderConfirmed">¡Pedido confirmado!</h3>
+                <p id="order-success-text"></p>
+                <div class="ss-order-success__actions">
+                    <a class="btn btn--secondary" id="order-success-track" href="/track.html" data-i18n="trackOrderLink">Track order</a>
+                    <button class="btn btn--secondary" data-close-modal="checkout-modal" data-i18n="continueShopping">Continue shopping</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order details -->
+    <div class="ss-modal" id="order-modal">
+        <div class="ss-modal__backdrop" data-close-modal="order-modal"></div>
+        <div class="ss-modal__box">
+            <button class="ss-modal__close" data-close-modal="order-modal" aria-label="Close">×</button>
+            <h2 class="ss-modal__title" id="order-modal-title">Order</h2>
+            <div id="order-modal-body"></div>
+            <div class="ss-modal__actions"><button class="btn btn--secondary" data-close-modal="order-modal">Close</button></div>
+        </div>
+    </div>
+
+    <!-- Return request -->
+    <div class="ss-modal" id="return-modal">
+        <div class="ss-modal__backdrop" data-close-modal="return-modal"></div>
+        <div class="ss-modal__box">
+            <button class="ss-modal__close" data-close-modal="return-modal" aria-label="Close">×</button>
+            <h2 class="ss-modal__title" id="return-modal-title">Return</h2>
+            <div id="return-modal-body"></div>
+            <div class="ss-modal__actions">
+                <button class="btn btn--secondary" data-close-modal="return-modal">Close</button>
+                <button class="btn btn--primary" id="return-submit" hidden>Submit return request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account -->
+    <div class="user-panel" id="user-panel">
+        <div class="user-panel__backdrop" id="user-backdrop"></div>
+        <div class="user-panel__drawer">
+            <div class="user-panel__topbar">
+                <h2 class="user-panel__heading" data-i18n="myAccount">My Account</h2>
+                <button class="user-panel__close" id="user-close" aria-label="Close"><img src="/img/close.svg" class="user-panel__close-icon" alt="Close"></button>
+            </div>
+            <div class="user-panel__body">
+                <div class="user-panel__profile">
+                    <div class="user-panel__avatar-wrap">
+                        <div class="user-panel__avatar" id="user-avatar-display">?</div>
+                        <div class="user-panel__avatar-ring"></div>
+                    </div>
+                    <div class="user-panel__name-wrap">
+                        <span class="user-panel__name" id="user-name-display">User</span>
+                        <button class="user-panel__edit-btn" id="user-edit-btn" title="Edit name">✎ <span data-i18n="edit">Edit</span></button>
+                    </div>
+                    <span class="user-panel__email" id="user-email-display"></span>
+                    <div class="user-panel__name-edit" id="user-name-edit">
+                        <input class="user-panel__name-input" id="user-name-input" type="text" placeholder="Your name" maxlength="24">
+                        <input class="user-panel__name-input" id="user-email-input" type="email" placeholder="you@email.com" maxlength="200">
+                        <button class="user-panel__save-btn" id="user-save-btn" data-i18n="save">Save</button>
+                    </div>
+                </div>
+                <div class="user-panel__divider"></div>
+                <a href="/admin.html" class="ss-admin-link" id="user-admin-link" hidden>⚙ Admin dashboard</a>
+                <div class="user-panel__row user-panel__row--toggle" id="theme-row">
+                    <div class="user-panel__row-left">
+                        <div class="user-panel__row-icon"><svg id="theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
+                        <div><span class="user-panel__row-label" id="theme-label">Dark Mode</span><span class="user-panel__row-sub">Switch appearance</span></div>
+                    </div>
+                    <div class="user-panel__toggle" id="theme-toggle"><div class="user-panel__toggle-thumb"></div></div>
+                </div>
+                <div class="user-panel__divider"></div>
+                <div class="user-panel__section-title" data-i18n="sessionStats">Session Stats</div>
+                <div class="user-panel__stats">
+                    <div class="user-panel__stat"><span class="user-panel__stat-num" id="stat-viewed">0</span><span class="user-panel__stat-label" data-i18n="viewed">Viewed</span></div>
+                    <div class="user-panel__stat"><span class="user-panel__stat-num" id="stat-cart">0</span><span class="user-panel__stat-label" data-i18n="inCart">In Cart</span></div>
+                    <div class="user-panel__stat"><span class="user-panel__stat-num" id="stat-spent">$0</span><span class="user-panel__stat-label" data-i18n="cartValue">Cart Value</span></div>
+                </div>
+                <div class="user-panel__divider"></div>
+                <div class="user-panel__section-title" data-i18n="myOrders">My Orders</div>
+                <div class="ss-my-orders" id="user-orders-list"><p class="ss-muted" data-i18n="noOrders">No orders yet.</p></div>
+                <div class="user-panel__divider"></div>
+                <div class="user-panel__section-title" data-i18n="myReturns">Returns</div>
+                <div class="ss-my-orders" id="user-returns-list"><p class="ss-muted" data-i18n="noReturns">No return requests yet.</p></div>
+                <div class="user-panel__divider"></div>
+                <div class="user-panel__section-title" data-i18n="wishlist">Wishlist</div>
+                <div class="ss-my-orders" id="wishlist-list"><p class="ss-muted" data-i18n="noFavorites">No favorites yet.</p></div>
+                <div class="user-panel__divider"></div>
+                <div class="user-panel__section-title" data-i18n="preferences">Preferences</div>
+                <div class="user-panel__pref-grid">
+                    <div class="user-panel__pref-card" id="pref-lang-card">
+                        <div class="user-panel__pref-icon">🌐</div>
+                        <span class="user-panel__pref-label" data-i18n="language">Language</span>
+                        <span class="user-panel__pref-value" id="lang-display">English</span>
+                    </div>
+                    <div class="user-panel__pref-card" id="pref-curr-card">
+                        <div class="user-panel__pref-icon">$</div>
+                        <span class="user-panel__pref-label" data-i18n="currency">Currency</span>
+                        <span class="user-panel__pref-value" id="curr-display">USD $</span>
+                    </div>
+                </div>
+                <div class="user-panel__picker" id="lang-picker">
+                    <div class="user-panel__picker-title" data-i18n="selectLanguage">Select Language</div>
+                    <div class="user-panel__picker-opts">
+                        <button class="user-panel__picker-btn" data-lang="en" data-label="English">🇺🇸 English</button>
+                        <button class="user-panel__picker-btn" data-lang="es" data-label="Español">🇪🇸 Español</button>
+                        <button class="user-panel__picker-btn" data-lang="fr" data-label="Français">🇫🇷 Français</button>
+                        <button class="user-panel__picker-btn" data-lang="de" data-label="Deutsch">🇩🇪 Deutsch</button>
+                        <button class="user-panel__picker-btn" data-lang="pt" data-label="Português">🇧🇷 Português</button>
+                        <button class="user-panel__picker-btn" data-lang="ja" data-label="日本語">🇯🇵 日本語</button>
+                    </div>
+                </div>
+                <div class="user-panel__picker" id="curr-picker">
+                    <div class="user-panel__picker-title" data-i18n="selectCurrency">Select Currency</div>
+                    <div class="user-panel__picker-opts">
+                        <button class="user-panel__picker-btn" data-curr="USD" data-sym="$">🇺🇸 USD — Dollar</button>
+                        <button class="user-panel__picker-btn" data-curr="EUR" data-sym="€">🇪🇺 EUR — Euro</button>
+                        <button class="user-panel__picker-btn" data-curr="GBP" data-sym="£">🇬🇧 GBP — Pound</button>
+                        <button class="user-panel__picker-btn" data-curr="JPY" data-sym="¥">🇯🇵 JPY — Yen</button>
+                        <button class="user-panel__picker-btn" data-curr="CAD" data-sym="C$">🇨🇦 CAD — Dollar</button>
+                        <button class="user-panel__picker-btn" data-curr="AUD" data-sym="A$">🇦🇺 AUD — Dollar</button>
+                    </div>
+                </div>
+                <div class="user-panel__divider"></div>
+                <div class="user-panel__section-title" data-i18n="lastVisit">Last Visit</div>
+                <div class="user-panel__last-visit" id="last-visit">First time here!</div>
+                <div class="user-panel__divider"></div>
+                <div class="user-panel__section-title" data-i18n="addresses">Saved addresses</div>
+                <div class="ss-address-list" id="user-addresses-list"><p class="ss-muted" data-i18n="noAddresses">No saved addresses yet.</p></div>
+                <button type="button" class="btn btn--secondary ss-address-add" id="address-add-btn" data-i18n="addAddress">+ Add address</button>
+                <form class="ss-address-form" id="address-form" hidden>
+                    <div class="ss-form__grid">
+                        <label class="ss-field"><span data-i18n="addressLabel">Label</span><input name="label" maxlength="60" placeholder="Home" required></label>
+                        <label class="ss-field"><span data-i18n="recipient">Recipient</span><input name="recipient" maxlength="160" required autocomplete="name"></label>
+                        <label class="ss-field"><span data-i18n="phone">Phone</span><input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
+                        <label class="ss-field"><span data-i18n="country">Country</span><input name="country" maxlength="80" autocomplete="country-name"></label>
+                        <label class="ss-field ss-field--wide"><span data-i18n="address">Address</span><input name="line1" maxlength="300" required autocomplete="street-address"></label>
+                        <label class="ss-field"><span data-i18n="city">City</span><input name="city" maxlength="100" required autocomplete="address-level2"></label>
+                        <label class="ss-field"><span data-i18n="zip">ZIP code</span><input name="zip" maxlength="20" autocomplete="postal-code"></label>
+                    </div>
+                    <div class="ss-address-form__actions">
+                        <button type="button" class="btn btn--secondary" id="address-cancel" data-i18n="cancel">Cancel</button>
+                        <button type="submit" class="btn btn--primary" data-i18n="save">Save</button>
+                    </div>
+                </form>
+                <div class="user-panel__divider"></div>
+                <div class="user-panel__section-title" data-i18n="security">Security</div>
+                <form class="ss-account-form" id="password-form">
+                    <label class="ss-field ss-field--wide"><span data-i18n="currentPassword">Current password</span>
+                        <input name="currentPassword" type="password" autocomplete="current-password" required></label>
+                    <div class="ss-form__grid">
+                        <label class="ss-field"><span data-i18n="newPassword">New password</span>
+                            <input name="newPassword" type="password" minlength="8" autocomplete="new-password" required></label>
+                        <label class="ss-field"><span data-i18n="confirmPassword">Confirm password</span>
+                            <input name="confirmPassword" type="password" minlength="8" autocomplete="new-password" required></label>
+                    </div>
+                    <button type="submit" class="btn btn--secondary" data-i18n="updatePassword">Update password</button>
+                </form>
+                <div class="user-panel__divider"></div>
+                <div class="user-panel__section-title" data-i18n="privacy">Privacy</div>
+                <div class="ss-privacy-actions">
+                    <button type="button" class="btn btn--secondary" id="export-data-btn" data-i18n="exportData">Export my data</button>
+                    <button type="button" class="user-panel__logout-btn" id="delete-account-btn" data-i18n="deleteAccount">Delete my account</button>
+                </div>
+                <div class="user-panel__divider"></div>
+                <button class="user-panel__logout-btn" id="user-logout-btn" data-i18n="logout">Log out</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product detail -->
+    <div class="product-detail" id="product-detail">
+        <div class="product-detail__backdrop" id="pd-backdrop"></div>
+        <div class="product-detail__panel">
+            <div class="product-detail__topbar">
+                <button class="product-detail__back" id="pd-close"><img src="/img/back.svg" class="product-detail__back-icon" alt=""><span data-i18n="back">Back</span></button>
+                <span class="product-detail__breadcrumb"><span data-i18n="shop">Shop</span> / <strong id="pd-category"></strong></span>
+            </div>
+            <div class="product-detail__body">
+                <div class="product-detail__gallery">
+                    <div class="product-detail__main-img-wrap">
+                        <span class="product-detail__badge" id="pd-badge"></span>
+                        <img src="" id="pd-main-img" class="product-detail__main-img" alt="">
+                    </div>
+                    <div class="product-detail__thumbs" id="pd-thumbs"></div>
+                </div>
+                <div class="product-detail__info">
+                    <h1 class="product-detail__title" id="pd-title"></h1>
+                    <div class="product-detail__rating-row">
+                        <div class="product-detail__stars" id="pd-stars"></div>
+                        <span class="product-detail__rating-val" id="pd-rating"></span>
+                        <span class="product-detail__reviews" id="pd-reviews"></span>
+                    </div>
+                    <div class="product-detail__price-row">
+                        <span class="product-detail__price" id="pd-price"></span>
+                        <span class="product-detail__stock" id="pd-stock">In Stock</span>
+                    </div>
+                    <p class="product-detail__desc" id="pd-desc"></p>
+                    <ul class="product-detail__specs">
+                        <li><span data-i18n="brand">Brand</span><strong>Stuffsus</strong></li>
+                        <li><span data-i18n="category">Category</span><strong id="pd-spec-cat"></strong></li>
+                        <li><span data-i18n="warranty">Warranty</span><strong>12 months</strong></li>
+                        <li><span data-i18n="shipping">Shipping</span><strong id="pd-shipping">Free over $50</strong></li>
+                    </ul>
+                    <div class="product-detail__actions">
+                        <div class="product-detail__qty">
+                            <button class="product-detail__qty-btn" id="pd-minus" aria-label="Decrease">−</button>
+                            <span class="product-detail__qty-num" id="pd-qty">1</span>
+                            <button class="product-detail__qty-btn" id="pd-plus" aria-label="Increase">+</button>
+                        </div>
+                        <button class="btn btn--secondary product-detail__add-btn" id="pd-add" data-i18n="add">Add to Cart</button>
+                        <button class="btn btn--primary product-detail__buy-btn" id="pd-buy" data-i18n="buy">Buy Now</button>
+                        <button class="product-detail__wish" id="pd-wish" aria-label="Añadir a favoritos" title="Favorito">♡</button>
+                    </div>
+                    <form class="pd-notify" id="pd-notify-form" hidden>
+                        <p class="pd-notify__title" data-i18n="notifyTitle">Notify me when it's back</p>
+                        <input class="pd-notify__input" id="pd-notify-email" type="email" required autocomplete="email" placeholder="you@email.com">
+                        <button class="btn btn--primary pd-notify__btn" type="submit" data-i18n="notifyButton">Notify me</button>
+                    </form>
+                </div>
+            </div>
+            <div class="product-detail__reviews" id="pd-reviews-section">
+                <div class="pd-reviews__head">
+                    <div>
+                        <h2 class="pd-reviews__title" data-i18n="reviewsTitle">Reviews</h2>
+                        <div class="pd-reviews__summary">
+                            <span class="pd-reviews__score" id="pd-rev-avg"></span>
+                            <div class="pd-reviews__meta">
+                                <div class="pd-reviews__stars" id="pd-rev-stars"></div>
+                                <div class="pd-reviews__count" id="pd-rev-count"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn--secondary pd-reviews__write" id="pd-rev-write" data-i18n="writeReview">Write a review</button>
+                </div>
+                <div class="pd-reviews__dist" id="pd-rev-dist"></div>
+                <div class="pd-reviews__list" id="pd-rev-list"></div>
+                <form class="pd-review-form" id="pd-review-form" hidden>
+                    <div class="pd-review-form__title" id="pd-review-form-title" data-i18n="writeReview">Write a review</div>
+                    <div class="pd-review-form__stars" id="pd-review-stars" role="radiogroup" aria-label="Rating"></div>
+                    <input type="hidden" id="pd-review-rating" value="5">
+                    <label class="pd-review-form__label">
+                        <span data-i18n="reviewTitle">Title (optional)</span>
+                        <input class="pd-review-form__input" id="pd-review-title" maxlength="160">
+                    </label>
+                    <label class="pd-review-form__label">
+                        <span data-i18n="reviewBody">Your review</span>
+                        <textarea class="pd-review-form__input pd-review-form__textarea" id="pd-review-body"
+                                  maxlength="2000" data-i18n-placeholder="reviewBodyPlaceholder"></textarea>
+                    </label>
+                    <div class="pd-review-form__msg" id="pd-review-msg"></div>
+                    <div class="pd-review-form__actions">
+                        <button type="button" class="btn btn--secondary" id="pd-review-cancel" data-i18n="cancel">Cancel</button>
+                        <button type="submit" class="btn btn--primary" id="pd-review-submit" data-i18n="reviewSubmit">Publish review</button>
+                    </div>
+                </form>
+            </div>
+            <div class="pd-related" id="pd-related" hidden>
+                <h2 class="pd-related__title" data-i18n="relatedTitle">You may also like</h2>
+                <div class="pd-related__grid" id="pd-related-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="ss-toasts"></div>
+    <script src="/js/api.js"></script>
+    <script src="/js/shop.js"></script>
+    <script src="/js/consent.js"></script>
+    <script src="/js/pwa.js"></script>
+</body>
+</html>
