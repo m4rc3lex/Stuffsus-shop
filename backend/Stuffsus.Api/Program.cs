@@ -110,6 +110,13 @@ using (var scope = app.Services.CreateScope())
     db.Database.EnsureCreated();
     EnsureExtraSchema(db).GetAwaiter().GetResult();
     Seeder.Seed(db);
+
+    // Housekeeping: drop credentials that can never be used again.
+    var now = DateTime.UtcNow;
+    db.Sessions.Where(s => s.ExpiresAt < now).ExecuteDelete();
+    db.PasswordResetTokens
+        .Where(t => t.ExpiresAt < now || t.UsedAt != null)
+        .ExecuteDelete();
 }
 
 // Batched upgrade for databases created before these features existed.
@@ -876,10 +883,101 @@ app.MapGet("/sitemap.xml", async Task<IResult> (HttpContext ctx, AppDbContext db
     foreach (var category in categories)
         Add("/?category=" + Uri.EscapeDataString(category.Name), "weekly", "0.8");
     foreach (var product in products)
-        Add("/?product=" + Uri.EscapeDataString(product.Slug), "weekly", "0.6");
+        Add("/p/" + Uri.EscapeDataString(product.Slug), "weekly", "0.6");
     sb.AppendLine("</urlset>");
     ctx.Response.Headers.CacheControl = "public, max-age=3600";
     return Results.Text(sb.ToString(), "application/xml; charset=utf-8");
+});
+
+// Server-rendered product page: crawlers and link previews get the real title,
+// description, image, canonical URL and JSON-LD without running JavaScript.
+app.MapGet("/p/{slug}", async Task<IResult> (HttpContext ctx, AppDbContext db, string slug) =>
+{
+    var product = await db.Products.AsNoTracking().Include(p => p.Category)
+        .FirstOrDefaultAsync(p => p.Slug == slug && p.IsActive);
+    if (product is null)
+    {
+        var notFoundPath = Path.Combine(webRoot, "404.html");
+        var notFound = File.Exists(notFoundPath)
+            ? await File.ReadAllTextAsync(notFoundPath)
+            : "<!DOCTYPE html><html lang=\"en\"><head><title>Not found</title></head><body><h1>404</h1></body></html>";
+        ctx.Response.StatusCode = 404;
+        return Results.Content(notFound, "text/html; charset=utf-8");
+    }
+
+    var site = await db.SiteSettings.AsNoTracking().FirstAsync(s => s.Id == 1);
+    var origin = $"{ctx.Request.Scheme}://{ctx.Request.Host}";
+    var canonical = origin + "/p/" + Uri.EscapeDataString(product.Slug);
+    var title = $"{product.Name} — {site.Brand}";
+    var summary = product.Description.Length > 160
+        ? product.Description[..157].TrimEnd() + "…"
+        : product.Description;
+    var image = new Uri(new Uri(origin + "/"), product.Image.TrimStart('/')).ToString();
+    var price = product.Price.ToString("0.00", CultureInfo.InvariantCulture);
+
+    var structured = JsonSerializer.Serialize(new Dictionary<string, object?>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "Product",
+        ["name"] = product.Name,
+        ["description"] = product.Description,
+        ["image"] = image,
+        ["sku"] = "SS-" + product.Id,
+        ["category"] = product.Category?.Name,
+        ["brand"] = new Dictionary<string, object?> { ["@type"] = "Brand", ["name"] = site.Brand },
+        ["aggregateRating"] = product.ReviewCount > 0 ? new Dictionary<string, object?>
+        {
+            ["@type"] = "AggregateRating",
+            ["ratingValue"] = Math.Round(product.Rating, 2).ToString("0.0#", CultureInfo.InvariantCulture),
+            ["reviewCount"] = product.ReviewCount
+        } : null,
+        ["offers"] = new Dictionary<string, object?>
+        {
+            ["@type"] = "Offer",
+            ["url"] = canonical,
+            ["price"] = price,
+            ["priceCurrency"] = "USD",
+            ["availability"] = product.Stock > 0
+                ? "https://schema.org/InStock" : "https://schema.org/OutOfStock"
+        }
+    }).Replace("</", "<\\/");
+
+    static string Enc(string value) => System.Net.WebUtility.HtmlEncode(value);
+
+    var html = await File.ReadAllTextAsync(Path.Combine(webRoot, "index.html"));
+    html = html
+        .Replace("<title>Stuffsus — Give All You Need</title>", "<title>" + Enc(title) + "</title>")
+        .Replace("content=\"Stuffsus — everything you need for home, phone, music, gaming and security.\"",
+            "content=\"" + Enc(summary) + "\"")
+        .Replace("<meta property=\"og:title\" content=\"Stuffsus — Give All You Need\">",
+            "<meta property=\"og:title\" content=\"" + Enc(title) + "\">")
+        .Replace("<meta property=\"og:description\" content=\"Everything you need for home, phone, music, gaming and security.\">",
+            "<meta property=\"og:description\" content=\"" + Enc(summary) + "\">" +
+            "<meta property=\"og:type\" content=\"product\">" +
+            "<meta property=\"og:url\" content=\"" + Enc(canonical) + "\">")
+        .Replace("<meta property=\"og:image\" content=\"/img/product1.png\">",
+            "<meta property=\"og:image\" content=\"" + Enc(image) + "\">")
+        .Replace("<meta name=\"twitter:title\" content=\"Stuffsus — Give All You Need\">",
+            "<meta name=\"twitter:title\" content=\"" + Enc(title) + "\">")
+        .Replace("<meta name=\"twitter:description\" content=\"Everything you need for home, phone, music, gaming and security.\">",
+            "<meta name=\"twitter:description\" content=\"" + Enc(summary) + "\">" +
+            "<meta name=\"twitter:image\" content=\"" + Enc(image) + "\">")
+        .Replace("<link rel=\"canonical\" id=\"canonical-link\" href=\"/\">",
+            "<link rel=\"canonical\" id=\"canonical-link\" href=\"" + Enc(canonical) + "\">")
+        .Replace("</head>",
+            "<script type=\"application/ld+json\" id=\"product-jsonld\">" + structured + "</script>\n</head>")
+        .Replace("<a class=\"skip-link\" href=\"#shop-products\">Skip to products</a>",
+            "<a class=\"skip-link\" href=\"#shop-products\">Skip to products</a>\n" +
+            "<noscript><main style=\"max-width:720px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif\">" +
+            "<h1>" + Enc(product.Name) + "</h1>" +
+            "<img src=\"" + Enc(image) + "\" alt=\"" + Enc(product.Name) + "\" style=\"max-width:320px;height:auto\">" +
+            "<p><strong>$" + price + "</strong> · " + (product.Stock > 0 ? "In stock" : "Out of stock") + "</p>" +
+            "<p>" + Enc(product.Description) + "</p>" +
+            "<p><a href=\"/?product=" + Uri.EscapeDataString(product.Slug) + "\">Open the interactive page</a></p>" +
+            "</main></noscript>");
+
+    ctx.Response.Headers.CacheControl = "public, max-age=300";
+    return Results.Content(html, "text/html; charset=utf-8");
 });
 
 api.MapGet("/products", async Task<IResult> (

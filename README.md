@@ -137,7 +137,7 @@ Sistema:
 
 - `manifest.webmanifest` con iconos, modo standalone y shortcuts; service worker (`/sw.js`) que cachea el shell y los estáticos (las rutas `/api/` y `/uploads/` nunca se cachean).
 - Metadatos Open Graph/Twitter, `theme-color`, favicon e imagen de icono; JSON-LD de `Organization` y `WebSite` con `SearchAction`, más JSON-LD `Product` al abrir una ficha.
-- `robots.txt` y `sitemap.xml` dinámicos (home, página legal, categorías activas y productos con slug).
+- `robots.txt` y `sitemap.xml` dinámicos (home, página legal, categorías activas y productos con slug). Cada producto tiene además una página server-rendered en `/p/<slug>` con título, descripción, imagen Open Graph, canonical, JSON-LD y resumen sin JavaScript, pensada para buscadores y previsualizaciones de enlaces.
 - Enlace “Skip to products” y foco visible para navegación por teclado; los modales de la tienda y del panel usan `role="dialog"`, `aria-modal`, etiqueta accesible, trampa de foco y cierre con `Escape` devolviendo el foco al origen.
 - Aviso de cookies con consentimiento persistente, página de contacto y baja de newsletter `noindex`.
 - Página 404 personalizada (`/404.html`).
@@ -194,7 +194,7 @@ Dockerfile, docker-compose.yml        # despliegue con Docker
 
 ## Pruebas
 
-Las suites de integración están en `tests/` y se ejecutan contra una instancia real de la API. `npm test` compila en Release, arranca la app en un puerto libre con **base de datos temporal** y un `wwwroot` copiado (para no tocar `wwwroot/uploads/`), ejecuta las 18 suites y limpia todo al terminar. No hace falta arrancar el servidor a mano.
+Las suites de integración están en `tests/` y se ejecutan contra una instancia real de la API. `npm test` compila en Release, arranca la app en un puerto libre con **base de datos temporal** y un `wwwroot` copiado (para no tocar `wwwroot/uploads/`), ejecuta las 19 suites y limpia todo al terminar. No hace falta arrancar el servidor a mano.
 
 ```bash
 npm install     # solo la primera vez

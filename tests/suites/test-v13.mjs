@@ -69,7 +69,7 @@ try {
 
   // ── SEO: sitemap, robots y legal ────────────────────────────────────────
   let text = await (await fetch(base + '/sitemap.xml')).text();
-  check('sitemap lists products by slug', text.includes('?product=' + encodeURIComponent(first.slug)));
+  check('sitemap lists products by slug', text.includes('/p/' + encodeURIComponent(first.slug)));
   check('sitemap lists legal page', text.includes('/legal.html'));
   check('sitemap lists categories', text.includes('?category='));
   text = await (await fetch(base + '/robots.txt')).text();
@@ -210,7 +210,7 @@ try {
     new URLSearchParams(dom.window.location.search).get('product') === openedSlug,
     dom.window.location.search);
   check('slug: canonical points at product',
-    doc.getElementById('canonical-link').href.includes('product=' + openedSlug),
+    doc.getElementById('canonical-link').href.includes('/p/' + openedSlug),
     doc.getElementById('canonical-link').href);
   check('slug: product JSON-LD injected', !!doc.getElementById('product-jsonld'));
   let jsonld = {};

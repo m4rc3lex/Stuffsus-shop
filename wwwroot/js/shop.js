@@ -1108,10 +1108,12 @@
         if (p) openDetail(p);
     });
 
-    function updateCanonical() {
+    function updateCanonical(product) {
         var link = document.getElementById('canonical-link');
         if (!link) return;
-        link.href = window.location.origin + window.location.pathname + window.location.search;
+        link.href = product && product.slug
+            ? window.location.origin + '/p/' + encodeURIComponent(product.slug)
+            : window.location.origin + window.location.pathname + window.location.search;
     }
 
     function setProductUrl(p) {
@@ -1120,7 +1122,7 @@
         else params.delete('product');
         var qs = params.toString();
         history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
-        updateCanonical();
+        updateCanonical(p);
     }
 
     function setProductStructuredData(p) {
