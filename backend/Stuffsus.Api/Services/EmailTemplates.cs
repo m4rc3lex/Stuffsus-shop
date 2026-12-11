@@ -127,14 +127,28 @@ public static class EmailTemplates
              <p style="margin:22px 0 0"><a href="{Encode(origin)}" style="{Button}">Volver a la tienda</a></p>
              """));
 
-    public static (string Subject, string Html) Welcome(string name, string origin) =>
+    public static (string Subject, string Html) Welcome(string name, string origin, string? verifyUrl = null) =>
         ("Tu cuenta de Stuffsus está lista", Layout(
             "¡Bienvenido a Stuffsus!",
             $"""
              <p style="margin:0 0 14px">Hola {Encode(name)},</p>
              <p style="margin:0 0 18px">Tu cuenta se ha creado correctamente. Ya puedes guardar favoritos, seguir tus pedidos y escribir reseñas de los productos que compres.</p>
+             {(string.IsNullOrEmpty(verifyUrl) ? "" : $"""
+             <p style="margin:0 0 18px">Confirma que este email es tuyo para proteger tu cuenta:</p>
+             <p style="margin:22px 0"><a href="{Encode(verifyUrl)}" style="{Button}">Verificar mi email</a></p>
+             """)}
              <p style="margin:22px 0"><a href="{Encode(origin)}" style="{Button}">Empezar a comprar</a></p>
              <p style="margin:18px 0 0;font-size:13px;color:#777">Si no has creado esta cuenta, puedes ignorar este mensaje.</p>
+             """));
+
+    public static (string Subject, string Html) VerifyEmail(string name, string verifyUrl) =>
+        ("Verifica tu email — Stuffsus", Layout(
+            "Confirma tu email",
+            $"""
+             <p style="margin:0 0 14px">Hola {Encode(name)},</p>
+             <p style="margin:0 0 18px">Pulsa el botón para confirmar tu dirección de email. El enlace caduca en 3 días.</p>
+             <p style="margin:22px 0"><a href="{Encode(verifyUrl)}" style="{Button}">Verificar mi email</a></p>
+             <p style="margin:18px 0 0;font-size:13px;color:#777">Si no has solicitado este mensaje, puedes ignorarlo.</p>
              """));
 
     public static (string Subject, string Html) BackInStock(Product product, string origin) =>

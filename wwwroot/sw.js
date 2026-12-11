@@ -1,5 +1,5 @@
 /* Stuffsus — offline shell & static asset caching */
-const VERSION = 'stuffsus-v1.10.1';
+const VERSION = 'stuffsus-v1.11.0';
 const CORE = [
     '/',
     '/style.css',
@@ -12,6 +12,8 @@ const CORE = [
     '/track.html',
     '/unsubscribe.html',
     '/js/unsubscribe.js',
+    '/verify.html',
+    '/js/verify.js',
     '/legal.html',
     '/img/favicon.svg',
     '/img/icon-192.png',

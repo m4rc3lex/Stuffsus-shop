@@ -14,6 +14,9 @@ public class User
     public string PasswordHash { get; set; } = "";
     [MaxLength(20)] public string Role { get; set; } = "Customer";
     public bool IsActive { get; set; } = true;
+    public bool EmailVerified { get; set; }
+    [MaxLength(64)] public string VerifyTokenHash { get; set; } = "";
+    public DateTime? VerifyTokenExpiresAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
@@ -292,7 +295,7 @@ public record CartItemDto(int ProductId, string Name, decimal Price, string Imag
 
 public record CartDto(List<CartItemDto> Items, int Count, decimal Total);
 
-public record UserDto(int Id, string Name, string Email, string Role, bool IsActive, DateTime CreatedAt);
+public record UserDto(int Id, string Name, string Email, string Role, bool IsActive, DateTime CreatedAt, bool EmailVerified);
 
 public record OrderItemDto(
     int Id, int ProductId, string ProductName, string Image, decimal UnitPrice, int Quantity);
@@ -542,6 +545,7 @@ public class CouponRequest
 }
 
 public class NewsletterRequest { public string? Email { get; set; } }
+public class VerifyEmailRequest { public string? Token { get; set; } }
 
 public class ReviewRequest
 {

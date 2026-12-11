@@ -184,6 +184,12 @@ static async Task EnsureExtraSchema(AppDbContext db)
     await db.Database.ExecuteSqlRawAsync(
         @"CREATE UNIQUE INDEX IF NOT EXISTS ""IX_NewsletterSubscribers_Email"" ON ""NewsletterSubscribers"" (""Email"")");
     await AddColumn("NewsletterSubscribers", "Token", "TEXT", "''");
+    await AddColumn("Users", "EmailVerified", "INTEGER", "0");
+    await AddColumn("Users", "VerifyTokenHash", "TEXT", "''");
+    await AddNullableColumn("Users", "VerifyTokenExpiresAt", "TEXT");
+    // Accounts created before email verification existed keep working.
+    await db.Database.ExecuteSqlRawAsync(
+        @"UPDATE ""Users"" SET ""EmailVerified"" = 1 WHERE ""Role"" = 'Admin' AND ""EmailVerified"" = 0");
     await AddColumn("SiteSettings", "FreeShippingThreshold", "TEXT", "'50'");
     await AddColumn("SiteSettings", "ShippingFee", "TEXT", "'5.99'");
     await AddColumn("SiteSettings", "TaxRate", "TEXT", "'0'");
@@ -494,7 +500,15 @@ static async Task RecalculateProductRatingAsync(AppDbContext db, int productId)
     product.ReviewCount = count;
 }
 
-static UserDto ToUserDto(User u) => new(u.Id, u.Name, u.Email, u.Role, u.IsActive, u.CreatedAt);
+static UserDto ToUserDto(User u) => new(u.Id, u.Name, u.Email, u.Role, u.IsActive, u.CreatedAt, u.EmailVerified);
+
+static string IssueVerificationToken(User user)
+{
+    var token = PasswordResetHelper.CreateToken();
+    user.VerifyTokenHash = PasswordResetHelper.HashToken(token);
+    user.VerifyTokenExpiresAt = DateTime.UtcNow.AddDays(3);
+    return token;
+}
 
 static OrderItemDto ToOrderItemDto(OrderItem i) =>
     new(i.Id, i.ProductId, i.ProductName, i.Image, i.UnitPrice, i.Quantity);
@@ -1334,13 +1348,46 @@ api.MapPost("/auth/register", async Task<IResult> (
     if (await db.Users.AnyAsync(u => u.Email == email)) return Err("Ese email ya está registrado.", 409);
 
     var user = new User { Name = name, Email = email!, PasswordHash = PasswordHelper.Hash(password) };
+    var verifyToken = IssueVerificationToken(user);
     db.Users.Add(user);
     await db.SaveChangesAsync();
     var token = auth.CreateSession(user);
     await db.SaveChangesAsync();
-    var (subject, html) = EmailTemplates.Welcome(user.Name, PublicOrigin(ctx));
+    var origin = PublicOrigin(ctx);
+    var verifyUrl = origin + "/verify.html?token=" + Uri.EscapeDataString(verifyToken);
+    var (subject, html) = EmailTemplates.Welcome(user.Name, origin, verifyUrl);
     await mailer.SendAsync(user.Email, subject, html);
     return Results.Ok(new AuthResult(token, ToUserDto(user)));
+}).RequireRateLimiting("auth");
+
+api.MapPost("/auth/verify-email", async Task<IResult> (AppDbContext db, VerifyEmailRequest body) =>
+{
+    var token = Clean(body.Token);
+    if (token is null || token.Length < 20) return Err("Enlace no válido o caducado.");
+    var hash = PasswordResetHelper.HashToken(token);
+    var user = await db.Users.FirstOrDefaultAsync(u => u.VerifyTokenHash == hash);
+    if (user is null || user.VerifyTokenExpiresAt is null || user.VerifyTokenExpiresAt < DateTime.UtcNow)
+        return Err("El enlace no es válido o ha caducado.", 400);
+    user.EmailVerified = true;
+    user.VerifyTokenHash = "";
+    user.VerifyTokenExpiresAt = null;
+    await db.SaveChangesAsync();
+    return Results.Ok(new { verified = true, message = "Email verificado. ¡Gracias!" });
+}).RequireRateLimiting("auth");
+
+api.MapPost("/auth/verify-email/resend", async Task<IResult> (
+    HttpContext ctx, AuthService auth, AppDbContext db, EmailService mailer) =>
+{
+    var me = await auth.ResolveAsync(ctx);
+    if (me is null) return Err("No autorizado.", 401);
+    if (me.EmailVerified)
+        return Results.Ok(new { message = "Tu email ya está verificado." });
+    var token = IssueVerificationToken(me);
+    await db.SaveChangesAsync();
+    var verifyUrl = PublicOrigin(ctx) + "/verify.html?token=" + Uri.EscapeDataString(token);
+    var (subject, html) = EmailTemplates.VerifyEmail(me.Name, verifyUrl);
+    await mailer.SendAsync(me.Email, subject, html);
+    return Results.Ok(new { message = "Te hemos enviado un nuevo enlace de verificación." });
 }).RequireRateLimiting("auth");
 
 api.MapPost("/auth/login", async Task<IResult> (
@@ -1466,7 +1513,13 @@ api.MapPut("/auth/me", async Task<IResult> (HttpContext ctx, AuthService auth, A
             return Err("Ese email ya está en uso.", 409);
     }
     if (name is not null) user.Name = name;
-    if (email is not null) user.Email = email;
+    if (email is not null && !string.Equals(user.Email, email, StringComparison.Ordinal))
+    {
+        user.Email = email;
+        user.EmailVerified = false;
+        user.VerifyTokenHash = "";
+        user.VerifyTokenExpiresAt = null;
+    }
     await db.SaveChangesAsync();
     return Results.Ok(ToUserDto(user));
 });
@@ -3037,7 +3090,7 @@ admin.MapPost("/users", async Task<IResult> (HttpContext ctx, AuthService auth, 
     if (PasswordPolicy.IsWeak(password))
         return Err("La contraseña debe tener al menos 8 caracteres y no ser demasiado común.");
     if (await db.Users.AnyAsync(u => u.Email == email)) return Err("Ese email ya está registrado.", 409);
-    var user = new User { Name = name, Email = email!, PasswordHash = PasswordHelper.Hash(password), Role = "Customer" };
+    var user = new User { Name = name, Email = email!, PasswordHash = PasswordHelper.Hash(password), Role = "Customer", EmailVerified = true };
     db.Users.Add(user);
     await db.SaveChangesAsync();
     Audit(db, me, "create", "user", user.Id, user.Name + " · " + user.Email);

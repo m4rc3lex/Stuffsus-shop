@@ -1169,7 +1169,8 @@
                         '<td><strong>' + esc(u.name) + '</strong></td><td>' + esc(u.email) + '</td>' +
                         '<td><select class="adm-select" style="width:120px" data-user-role="' + u.id + '">' +
                         ['Customer', 'Admin'].map(function (r) { return '<option' + (r === u.role ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select></td>' +
-                        '<td>' + badge(u.isActive ? 'Active' : 'Disabled', u.isActive ? 'ok' : 'bad') + '</td>' +
+                        '<td>' + badge(u.isActive ? 'Active' : 'Disabled', u.isActive ? 'ok' : 'bad') +
+                        (u.emailVerified ? '' : ' ' + badge('Unverified', 'warn')) + '</td>' +
                         '<td>' + new Date(u.createdAt).toLocaleDateString() + '</td>' +
                         '<td><div class="adm-row-actions"><button class="adm-btn adm-btn--sm" data-act="user-detail" data-id="' + u.id + '">Details</button>' +
                         '<button class="adm-btn adm-btn--sm" data-act="toggle-user" data-id="' + u.id + '" data-active="' + u.isActive + '">' + (u.isActive ? 'Disable' : 'Enable') + '</button>' +

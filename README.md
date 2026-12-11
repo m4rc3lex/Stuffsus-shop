@@ -73,7 +73,7 @@ También existe **Continue as Guest** para entrar sin registrarse.
 - **Newsletter**: la bienvenida incluye un enlace de baja de un solo uso (`/unsubscribe.html?token=...`); al darse de baja el suscriptor desaparece del panel.
 - **Contacto**: página `/contact.html` con formulario (protección antispam) que guarda el mensaje y avisa por email a la tienda.
 - **Privacidad**: desde el panel de cuenta se pueden **exportar todos los datos** en JSON y **eliminar la cuenta** confirmando la contraseña (los pedidos se conservan para contabilidad).
-- **Cuenta**: edición de **nombre y email** con validación de duplicados y **cambio de contraseña** verificando la actual (mínimo 8 caracteres y cierre del resto de sesiones).
+- **Cuenta**: edición de **nombre y email** con validación de duplicados, **verificación de email** con enlace firmado (token hasheado, caduca en 3 días) y **cambio de contraseña** verificando la actual (mínimo 8 caracteres y cierre del resto de sesiones).
 - **Contraseñas**: enlace “Forgot your password?” en el login; enviar un enlace de un solo uso (caduca en 60 minutos) que invalida las sesiones abiertas al cambiar la contraseña. La respuesta es siempre la misma para no revelar qué emails están registrados.
 - **Emails**: bienvenida al crear la cuenta, confirmación de pedido, aviso al pasar a *Shipped* (con transportista y seguimiento si están definidos), correo de entrega (con invitación a dejar reseña) al pasar a *Delivered* y aviso de cancelación. Las devoluciones envían email al cliente al solicitarlas, aprobarlas, rechazarlas y reembolsarlas, y avisan a la tienda de cada nueva solicitud. La newsletter envía una bienvenida solo la primera vez, con enlace de baja. Todo sale por SMTP; sin SMTP configurado se guarda en `data/outbox/` para desarrollo.
 - **Reseñas**: cada cliente puede puntuar (1–5) y escribir una reseña por producto desde la ficha; queda pendiente de moderación y se puede editar o borrar. La media y el número de valoraciones del producto combinan la base histórica con las reseñas aprobadas, y la ficha muestra el desglose por estrellas.
@@ -87,7 +87,7 @@ Pública:
 - `GET /api/products/featured?limit=6`, `GET /api/products/{id}`, `GET /api/products/slug/{slug}`, `GET /api/products/{id}/related?limit=4`, `GET /api/products/suggest?q=&limit=6`, `POST /api/products/{id}/notify` (`{ email }`)
 - `GET /api/categories` (incluye `image`), `GET /api/site` (incluye `rates`)
 - `POST /api/newsletter`, `GET /api/newsletter/unsubscribe?token=`, `POST /api/contact` (`{ name, email, subject, body }`)
-- `POST /api/auth/register|login|guest`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `POST /api/auth/change-password` (`{ currentPassword, newPassword }`), `GET|PUT /api/auth/me`, `DELETE /api/auth/me` (`{ password }`), `GET /api/account/export`
+- `POST /api/auth/register|login|guest`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `POST /api/auth/change-password` (`{ currentPassword, newPassword }`), `POST /api/auth/verify-email` (`{ token }`), `POST /api/auth/verify-email/resend`, `GET|PUT /api/auth/me`, `DELETE /api/auth/me` (`{ password }`), `GET /api/account/export`
 - `GET|POST /api/addresses`, `PUT|DELETE /api/addresses/{id}`, `POST /api/addresses/{id}/default`
 - `GET /api/cart`, `POST /api/cart/items`, `PUT|DELETE /api/cart/items/{id}`, `DELETE /api/cart`, `POST /api/cart/merge`
 - `GET /api/wishlist`, `POST|DELETE /api/wishlist/{productId}`
@@ -197,7 +197,7 @@ Dockerfile, docker-compose.yml        # despliegue con Docker
 
 ## Pruebas
 
-Las suites de integración están en `tests/` y se ejecutan contra una instancia real de la API. `npm test` compila en Release, arranca la app en un puerto libre con **base de datos temporal** y un `wwwroot` copiado (para no tocar `wwwroot/uploads/`), ejecuta las 19 suites y limpia todo al terminar. No hace falta arrancar el servidor a mano.
+Las suites de integración están en `tests/` y se ejecutan contra una instancia real de la API. `npm test` compila en Release, arranca la app en un puerto libre con **base de datos temporal** y un `wwwroot` copiado (para no tocar `wwwroot/uploads/`), ejecuta las 20 suites y limpia todo al terminar. No hace falta arrancar el servidor a mano.
 
 ```bash
 npm install     # solo la primera vez

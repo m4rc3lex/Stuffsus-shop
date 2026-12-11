@@ -54,7 +54,10 @@
             reviewBodyPlaceholder: 'What did you like or dislike? (min. 10 characters)',
             reviewSubmit: 'Publish review', reviewPending: 'Thanks! Your review is awaiting moderation.',
             reviewMinePending: 'Your review is awaiting moderation.', reviewDelete: 'Delete my review',
-            verifiedBuyer: 'Verified customer'
+            verifiedBuyer: 'Verified customer',
+            verifyBanner: 'Your email is not verified yet. Confirm it to secure your account.',
+            verifySend: 'Send link',
+            verifySent: 'Verification link sent. Check your inbox.'
         },
         es: {
             home: 'Inicio', shop: 'Tienda', blog: 'Blog', cart: 'Carrito', account: 'Cuenta',
@@ -93,7 +96,10 @@
             reviewBodyPlaceholder: '¿Qué te gustó o qué mejorarías? (mín. 10 caracteres)',
             reviewSubmit: 'Publicar reseña', reviewPending: '¡Gracias! Tu reseña está pendiente de moderación.',
             reviewMinePending: 'Tu reseña está pendiente de moderación.', reviewDelete: 'Eliminar mi reseña',
-            verifiedBuyer: 'Cliente verificado'
+            verifiedBuyer: 'Cliente verificado',
+            verifyBanner: 'Tu email aún no está verificado. Confírmalo para proteger tu cuenta.',
+            verifySend: 'Enviar enlace',
+            verifySent: 'Enlace de verificación enviado. Revisa tu correo.'
         },
         fr: {
             home: 'Accueil', shop: 'Boutique', blog: 'Blog', cart: 'Panier', account: 'Compte',
@@ -1489,6 +1495,8 @@
         $('nav-user-initial').style.display = 'flex';
         $('nav-user-icon').style.display = 'none';
         $('user-email-display').textContent = u.email || '';
+        var verifyBanner = $('verify-banner');
+        if (verifyBanner) verifyBanner.hidden = !!u.emailVerified || u.role === 'Admin';
         if ($('user-admin-link')) $('user-admin-link').hidden = u.role !== 'Admin';
     }
     function openPanel() {
@@ -1571,6 +1579,16 @@
             });
             form.reset();
             S.toast(t('passwordUpdated'));
+        } catch (err) { S.toast(err.message, 'error'); }
+        btn.disabled = false;
+    });
+
+    $('verify-resend').addEventListener('click', async function () {
+        var btn = $('verify-resend');
+        btn.disabled = true;
+        try {
+            await S.api('/api/auth/verify-email/resend', { method: 'POST', body: {} });
+            S.toast(t('verifySent'));
         } catch (err) { S.toast(err.message, 'error'); }
         btn.disabled = false;
     });

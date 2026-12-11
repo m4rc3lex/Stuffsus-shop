@@ -56,7 +56,8 @@ public static class Seeder
             Name = "Admin",
             Email = adminEmail,
             PasswordHash = PasswordHelper.Hash(adminPassword),
-            Role = "Admin"
+            Role = "Admin",
+            EmailVerified = true
         });
 
         // Optional demo customer, only when explicitly requested.
@@ -68,7 +69,8 @@ public static class Seeder
                 Name = "Demo Customer",
                 Email = "demo@example.com",
                 PasswordHash = PasswordHelper.Hash("Demo1234!"),
-                Role = "Customer"
+                Role = "Customer",
+                EmailVerified = true
             });
         }
 
