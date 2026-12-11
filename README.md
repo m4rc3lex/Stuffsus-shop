@@ -89,7 +89,7 @@ Pública:
 - `POST /api/newsletter`, `GET /api/newsletter/unsubscribe?token=`, `POST /api/contact` (`{ name, email, subject, body }`)
 - `POST /api/auth/register|login|guest`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `POST /api/auth/change-password` (`{ currentPassword, newPassword }`), `POST /api/auth/verify-email` (`{ token }`), `POST /api/auth/verify-email/resend`, `GET|PUT /api/auth/me`, `DELETE /api/auth/me` (`{ password }`), `GET /api/account/export`
 - `GET|POST /api/addresses`, `PUT|DELETE /api/addresses/{id}`, `POST /api/addresses/{id}/default`
-- `GET /api/cart`, `POST /api/cart/items`, `PUT|DELETE /api/cart/items/{id}`, `DELETE /api/cart`, `POST /api/cart/merge`
+- `GET /api/cart`, `POST /api/cart/items`, `PUT|DELETE /api/cart/items/{id}`, `DELETE /api/cart`, `POST /api/cart/merge` (fusiona carrito y wishlist y reclama los pedidos de invitado del mismo email)
 - `GET /api/wishlist`, `POST|DELETE /api/wishlist/{productId}`
 - `GET /api/products/{id}/reviews`, `POST /api/products/{id}/reviews` (`{ rating, title, body }`), `DELETE /api/products/{id}/reviews/mine`
 - `POST /api/checkout/quote` (`{ couponCode }`), `POST /api/checkout`, `GET /api/orders`, `POST /api/orders/{id}/cancel`, `POST /api/orders/{id}/reorder`, `GET /api/orders/{id}/invoice` (factura HTML imprimible)
@@ -197,7 +197,7 @@ Dockerfile, docker-compose.yml        # despliegue con Docker
 
 ## Pruebas
 
-Las suites de integración están en `tests/` y se ejecutan contra una instancia real de la API. `npm test` compila en Release, arranca la app en un puerto libre con **base de datos temporal** y un `wwwroot` copiado (para no tocar `wwwroot/uploads/`), ejecuta las 20 suites y limpia todo al terminar. No hace falta arrancar el servidor a mano.
+Las suites de integración están en `tests/` y se ejecutan contra una instancia real de la API. `npm test` compila en Release, arranca la app en un puerto libre con **base de datos temporal** y un `wwwroot` copiado (para no tocar `wwwroot/uploads/`), ejecuta las 21 suites y limpia todo al terminar. No hace falta arrancar el servidor a mano.
 
 ```bash
 npm install     # solo la primera vez

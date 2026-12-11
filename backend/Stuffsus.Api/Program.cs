@@ -2102,6 +2102,17 @@ api.MapPost("/cart/merge", async Task<IResult> (HttpContext ctx, AuthService aut
     var guestKey = "guest:" + guestId;
     var userKey = $"user:{user.Id}";
 
+    // Orders placed as a guest with this browser and the same email become
+    // visible in the account history once the customer signs in.
+    var claimable = await db.Orders
+        .Where(o => o.CartKey == guestKey && o.Email == user.Email)
+        .ToListAsync();
+    if (claimable.Count > 0)
+    {
+        foreach (var order in claimable) order.CartKey = userKey;
+        await db.SaveChangesAsync();
+    }
+
     // Move wishlist entries over too.
     var guestWishlist = await db.WishlistItems.Where(w => w.Key == guestKey).ToListAsync();
     if (guestWishlist.Count > 0)
