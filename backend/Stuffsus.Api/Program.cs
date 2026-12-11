@@ -878,10 +878,19 @@ api.MapGet("/health", async Task<IResult> (AppDbContext db) =>
 app.MapGet("/robots.txt", (HttpContext ctx) =>
 {
     var origin = $"{ctx.Request.Scheme}://{ctx.Request.Host}";
-    ctx.Response.Headers.CacheControl = "public, max-age=3600";
-    return Results.Text(
-        $"User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /api/\nSitemap: {origin}/sitemap.xml\n",
-        "text/plain; charset=utf-8");
+    var body = string.Join('\n',
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /admin.html",
+        "Disallow: /login.html",
+        "Disallow: /verify.html",
+        "Disallow: /unsubscribe.html",
+        "Disallow: /api/",
+        "",
+        "Sitemap: " + origin + "/sitemap.xml",
+        "");
+    ctx.Response.Headers.CacheControl = "public, max-age=86400";
+    return Results.Text(body, "text/plain; charset=utf-8");
 });
 
 app.MapGet("/sitemap.xml", async Task<IResult> (HttpContext ctx, AppDbContext db) =>

@@ -59,6 +59,16 @@ try {
   check('sitemap uses /p/ product URLs', sitemap.includes('/p/' + encodeURIComponent(first.slug)));
   check('sitemap no longer uses query product URLs', !sitemap.includes('?product='));
 
+  const robots = await fetch(base + '/robots.txt');
+  const robotsText = await robots.text();
+  check('robots.txt is served as text', robots.status === 200 &&
+    (robots.headers.get('content-type') || '').includes('text/plain'));
+  check('robots.txt points at the absolute sitemap', robotsText.includes('Sitemap: ' + base + '/sitemap.xml'),
+    robotsText);
+  check('robots.txt keeps private pages out of the index',
+    ['/admin.html', '/login.html', '/verify.html', '/api/']
+      .every(path => robotsText.includes('Disallow: ' + path)));
+
   res = await fetch(base + '/p/does-not-exist-' + stamp);
   check('unknown product slug returns 404', res.status === 404, String(res.status));
 

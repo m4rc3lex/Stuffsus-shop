@@ -1,5 +1,5 @@
 /* Stuffsus — offline shell & static asset caching */
-const VERSION = 'stuffsus-v1.11.0';
+const VERSION = 'stuffsus-v1.11.1';
 const CORE = [
     '/',
     '/style.css',
