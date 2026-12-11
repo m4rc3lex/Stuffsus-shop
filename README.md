@@ -179,6 +179,9 @@ Variables opcionales:
 | `STUFFSUS_SMTP_PASSWORD` | Contraseña SMTP. |
 | `STUFFSUS_SMTP_FROM` | Remitente (por defecto el usuario SMTP o `no-reply@stuffsus.local`). |
 | `STUFFSUS_SMTP_SECURE` | `false` desactiva STARTTLS (por defecto activado). |
+| `STUFFSUS_RATE_AUTH` | Peticiones por minuto y por IP en endpoints sensibles (por defecto `120`). |
+| `STUFFSUS_RATE_CHECKOUT` | Checkouts por minuto y por IP (por defecto `60`). |
+| `STUFFSUS_RATE_UPLOAD` | Subidas por minuto y por IP (por defecto `30`). |
 
 ## Estructura
 

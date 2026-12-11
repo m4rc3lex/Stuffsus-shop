@@ -66,6 +66,11 @@ builder.Services.AddCors(o => o.AddPolicy("app", p => p
     .WithOrigins(origins).AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
 
 // Basic abuse protection for the sensitive endpoints.
+static int EnvLimit(string name, int fallback) =>
+    int.TryParse(Environment.GetEnvironmentVariable(name), out var value) && value > 0 ? value : fallback;
+var authLimit = EnvLimit("STUFFSUS_RATE_AUTH", 120);
+var checkoutLimit = EnvLimit("STUFFSUS_RATE_CHECKOUT", 60);
+var uploadLimit = EnvLimit("STUFFSUS_RATE_UPLOAD", 30);
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -80,7 +85,7 @@ builder.Services.AddRateLimiter(options =>
         _ => new FixedWindowRateLimiterOptions
         {
             Window = TimeSpan.FromMinutes(1),
-            PermitLimit = 120,
+            PermitLimit = authLimit,
             QueueLimit = 0
         }));
     options.AddPolicy("checkout", context => RateLimitPartition.GetFixedWindowLimiter(
@@ -88,7 +93,7 @@ builder.Services.AddRateLimiter(options =>
         _ => new FixedWindowRateLimiterOptions
         {
             Window = TimeSpan.FromMinutes(1),
-            PermitLimit = 60,
+            PermitLimit = checkoutLimit,
             QueueLimit = 0
         }));
     options.AddPolicy("upload", context => RateLimitPartition.GetFixedWindowLimiter(
@@ -96,7 +101,7 @@ builder.Services.AddRateLimiter(options =>
         _ => new FixedWindowRateLimiterOptions
         {
             Window = TimeSpan.FromMinutes(1),
-            PermitLimit = 30,
+            PermitLimit = uploadLimit,
             QueueLimit = 0
         }));
 });
@@ -118,6 +123,12 @@ using (var scope = app.Services.CreateScope())
     db.PasswordResetTokens
         .Where(t => t.ExpiresAt < now || t.UsedAt != null)
         .ExecuteDelete();
+
+    // WAL keeps readers running while a checkout writes; the busy timeout lets
+    // concurrent writers queue instead of failing with SQLITE_BUSY.
+    db.Database.ExecuteSqlRaw("PRAGMA journal_mode=WAL;");
+    db.Database.ExecuteSqlRaw("PRAGMA synchronous=NORMAL;");
+    db.Database.ExecuteSqlRaw("PRAGMA busy_timeout=5000;");
 }
 
 // Batched upgrade for databases created before these features existed.
@@ -1720,7 +1731,7 @@ api.MapPost("/checkout", async Task<IResult> (
             return Err($"Stock insuficiente para {product.Name}. Quedan {product.Stock}.");
     }
 
-    await using var tx = await db.Database.BeginTransactionAsync();
+    await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
 
     // Conditional updates make the decrement atomic even with concurrent checkouts.
     foreach (var item in cart.Items)
@@ -3587,6 +3598,8 @@ admin.MapPost("/restore", async Task<IResult> (
 
         var backupName = "before-restore-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + ".db";
         var backupPath = Path.Combine(backupsDir, backupName);
+        // Flush WAL contents into the main file before copying it.
+        db.Database.ExecuteSqlRaw("PRAGMA wal_checkpoint(TRUNCATE);");
         await db.Database.CloseConnectionAsync();
         SqliteConnection.ClearAllPools();
         if (File.Exists(dbPath)) File.Copy(dbPath, backupPath, true);

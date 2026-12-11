@@ -161,6 +161,11 @@ async function main() {
             STUFFSUS_WEBROOT: webRoot,
             STUFFSUS_SEED_DEMO: '1',
             STUFFSUS_ORIGINS: base + ',http://localhost:5080,http://127.0.0.1:5080',
+            // The suite fires hundreds of auth and checkout requests in seconds;
+            // keep the production defaults but remove the per-IP ceiling in tests.
+            STUFFSUS_RATE_AUTH: '100000',
+            STUFFSUS_RATE_CHECKOUT: '100000',
+            STUFFSUS_RATE_UPLOAD: '100000',
         };
         console.log(`Starting the API on ${base} with an isolated database…`);
         server = existsSync(binary)
